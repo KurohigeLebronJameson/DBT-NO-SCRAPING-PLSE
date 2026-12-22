@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="cozy" data-role="none">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>NexusSIS — Relational School Core</title>
+<style>
+:root{
+--ink:#080D1A; --ink2:#0E1628; --ink3:#16203A; --inkline:#22304F;
+--paper:#F4F6FB; --surf:#FFFFFF; --surf2:#FAFBFF; --sub:#EEF2F9;
+--tx:#0B1220; --tx2:#42506B; --mut:#6B7A96; --inv:#EAF0FF;
+--ind:#4F46E5; --ind2:#6366F1; --inds:#EEF0FF;
+--cy:#0891B2; --cys:#E0F5FA;
+--em:#059669; --ems:#E3F8EF;
+--am:#D97706; --ams:#FEF3E2;
+--ro:#E11D48; --ros:#FEECF1;
+--vi:#7C3AED; --vis:#F3EBFF;
+--ln:#DFE5F0; --ln2:#C7D0E2;
+--a1:var(--ind); --a2:var(--cy); --asoft:var(--inds);
+--r1:8px; --r2:13px; --r3:20px;
+--s1:0 1px 2px rgba(11,18,32,.05);
+--s2:0 8px 24px -8px rgba(11,18,32,.16);
+--s3:0 26px 60px -24px rgba(11,18,32,.34);
+--fs:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+--fm:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+--pad:11px; --fz:14px; --nav:266px;
+}
+html[data-role=teacher]{--a1:var(--am); --a2:var(--vi); --asoft:var(--ams)}
+html[data-role=student]{--a1:var(--ind); --a2:var(--cy); --asoft:var(--inds)}
+html[data-theme=dark]{
+--paper:#070B14; --surf:#0E1628; --surf2:#131C31; --sub:#18223A;
+--tx:#EAF0FF; --tx2:#A9BAD8; --mut:#8397BC; --ln:#22304F; --ln2:#2E3E60;
+--inds:#1B1F45; --cys:#0C2C36; --ems:#0B2A20; --ams:#2E2010; --ros:#2E1220; --vis:#221443;
+}
+html[data-density=compact]{--pad:6px; --fz:13px}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--fs);font-size:var(--fz);line-height:1.5;color:var(--tx);
+background:radial-gradient(1200px 560px at 86% -14%,#E4EAFF 0,transparent 62%),
+radial-gradient(980px 520px at 2% 110%,#DFF3F8 0,transparent 58%),var(--paper);
+-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[data-theme=dark] body{background:radial-gradient(1100px 540px at 86% -14%,#151B3E 0,transparent 62%),
+radial-gradient(980px 520px at 2% 110%,#07222B 0,transparent 58%),var(--paper)}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E")}
+html[data-theme=dark] .grain{mix-blend-mode:screen;opacity:.07}
+code,.mono{font-family:var(--fm)}
+code{font-size:.85em;background:var(--asoft);color:var(--a1);padding:2px 6px;border-radius:5px;border:1px solid var(--ln)}
+b{font-weight:700}.tar{text-align:right!important}.sp2{grid-column:1/-1}.nowrap{white-space:nowrap}
+*{scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--sub);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--a1),var(--a2));border-radius:99px;border:3px solid var(--sub)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--a2),var(--a1))}
+.idgrid::-webkit-scrollbar-track,.dwb::-webkit-scrollbar-track,.mdlist::-webkit-scrollbar-track{background:#131C31}
+.idgrid::-webkit-scrollbar-thumb,.dwb::-webkit-scrollbar-thumb,.mdlist::-webkit-scrollbar-thumb{border-color:#131C31}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.gate{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:40px 22px;overflow:hidden}
+.gate::before{content:"";position:absolute;inset:0;z-index:-2;
+background:radial-gradient(760px 420px at 18% 8%,rgba(79,70,229,.20) 0,transparent 66%),
+radial-gradient(680px 400px at 84% 88%,rgba(217,119,6,.18) 0,transparent 64%),
+linear-gradient(160deg,var(--ink2),var(--ink))}
+.gate::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+background-image:linear-gradient(var(--inkline) 1px,transparent 1px),linear-gradient(90deg,var(--inkline) 1px,transparent 1px);
+background-size:46px 46px;-webkit-mask-image:radial-gradient(900px 620px at 50% 42%,#000 0,transparent 78%);
+mask-image:radial-gradient(900px 620px at 50% 42%,#000 0,transparent 78%);animation:drift 34s linear infinite}
+@keyframes drift{to{background-position:46px 46px,46px 46px}}
+.gate-inner{width:min(1080px,100%);color:var(--inv)}
+.gate-brand{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:30px;animation:up .6s cubic-bezier(.2,.8,.3,1) both}
+.gate-badge{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;
+background:linear-gradient(135deg,var(--ind2),var(--cy));box-shadow:0 12px 30px -10px rgba(79,70,229,.95),inset 0 1px 0 rgba(255,255,255,.4)}
+.gate-brand h1{margin:0;font-size:30px;font-weight:750;letter-spacing:-.03em;color:#fff}
+.gate-brand p{margin:2px 0 0;font-size:12.5px;color:#8FA3C8;font-family:var(--fm)}
+.gate-lead{text-align:center;max-width:64ch;margin:0 auto 34px;color:#B9C7E2;font-size:15px;animation:up .6s .06s cubic-bezier(.2,.8,.3,1) both}
+.gate-lead b{color:#fff}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.role{position:relative;text-align:left;cursor:pointer;border:1px solid var(--inkline);border-radius:var(--r3);padding:26px 26px 22px;
+background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--inv);font-family:inherit;
+transition:transform .24s cubic-bezier(.2,.8,.3,1),box-shadow .24s,border-color .24s;overflow:hidden;animation:up .6s cubic-bezier(.2,.8,.3,1) both}
+.role:nth-child(1){animation-delay:.12s}.role:nth-child(2){animation-delay:.2s}
+.role::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--r-a),var(--r-b))}
+.role::after{content:"";position:absolute;right:-70px;top:-70px;width:210px;height:210px;border-radius:50%;
+background:radial-gradient(circle,var(--r-a) 0,transparent 68%);opacity:.16;transition:opacity .24s,transform .3s}
+.role:hover{transform:translateY(-5px);border-color:var(--r-a);box-shadow:0 28px 60px -26px var(--r-a)}
+.role:hover::after{opacity:.3;transform:scale(1.14)}
+.role:focus-visible{outline:2px solid var(--r-b);outline-offset:3px}
+.role[data-r=student]{--r-a:#6366F1;--r-b:#0891B2}
+.role[data-r=teacher]{--r-a:#F59E0B;--r-b:#7C3AED}
+.role-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px;color:#fff;
+background:linear-gradient(135deg,var(--r-a),var(--r-b));box-shadow:0 10px 24px -10px var(--r-a)}
+.role-ico svg{width:23px;height:23px;stroke-width:2}
+.role h2{margin:0 0 6px;font-size:22px;font-weight:750;color:#fff}
+.role p{margin:0 0 16px;font-size:13.5px;color:#A9BAD8;line-height:1.6}
+.role-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.role-meta span{font-family:var(--fm);font-size:10.5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--inkline);color:#C7D6F0}
+.role-go{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#fff}
+.role-go svg{transition:transform .22s}
+.role:hover .role-go svg{transform:translateX(4px)}
+.gate-foot{margin-top:28px;text-align:center;font-size:11.5px;color:#7E93BC;font-family:var(--fm);animation:up .6s .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.idw{width:min(1080px,100%)}
+.idhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;animation:up .5s both}
+.idhead h2{margin:0;font-size:24px;font-weight:750;color:#fff}
+.idhead p{margin:3px 0 0;font-size:13px;color:#8FA3C8;max-width:70ch}
+.idsearch{position:relative;margin-bottom:18px;animation:up .5s .05s both}
+.idsearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#7E93BC}
+.idsearch input{width:100%;padding:12px 14px 12px 40px;font-size:14px;border-radius:var(--r2);
+background:rgba(255,255,255,.06);border:1px solid var(--inkline);color:#fff;font-family:inherit;outline:none}
+.idsearch input::placeholder{color:#6F86AF}
+.idsearch input:focus{border-color:var(--a2);box-shadow:0 0 0 3px rgba(8,145,178,.22)}
+.idgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:13px;max-height:min(56vh,540px);overflow:auto;padding:3px 6px 8px 3px}
+.idcard{display:flex;align-items:center;gap:13px;text-align:left;cursor:pointer;font-family:inherit;padding:14px 15px;border-radius:var(--r2);
+border:1px solid var(--inkline);background:rgba(255,255,255,.05);color:var(--inv);transition:transform .18s,border-color .18s,background .18s;animation:up .4s both}
+.idcard:hover{transform:translateY(-3px);border-color:var(--a1);background:rgba(255,255,255,.1)}
+.idcard:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;
+background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 6px 16px -7px var(--a1)}
+.idcard .nm{font-weight:700;font-size:14px;color:#fff;line-height:1.3}
+.idcard .sb{font-family:var(--fm);font-size:10.5px;color:#8FA3C8;margin-top:3px}
+.idempty{padding:36px;text-align:center;color:#7E93BC;font-size:13.5px;border:1px dashed var(--inkline);border-radius:var(--r2)}
+.shell{display:flex;min-height:100vh;position:relative;z-index:1}
+.side{width:var(--nav);flex-shrink:0;color:var(--inv);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 13px;
+border-right:1px solid var(--inkline);
+background:radial-gradient(560px 300px at 10% -8%,color-mix(in srgb,var(--a1) 40%,transparent) 0,transparent 64%),
+radial-gradient(500px 280px at 110% 106%,color-mix(in srgb,var(--a2) 34%,transparent) 0,transparent 62%),
+linear-gradient(180deg,var(--ink2),var(--ink))}
+.side::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+background-image:linear-gradient(var(--inkline) 1px,transparent 1px),linear-gradient(90deg,var(--inkline) 1px,transparent 1px);
+background-size:34px 34px;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 70%);mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 70%)}
+.side>*{position:relative;z-index:1}
+.sbrand{display:flex;align-items:center;gap:11px;padding:2px 8px 15px;border-bottom:1px solid var(--inkline);margin-bottom:13px}
+.sbadge{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0;
+background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 7px 18px -7px var(--a1)}
+.sbrand h1{margin:0;font-size:17px;font-weight:750;color:#fff}
+.sbrand span{display:block;font-size:10px;color:#8FA3C8;font-family:var(--fm)}
+.who{display:flex;align-items:center;gap:11px;padding:11px;border-radius:var(--r2);border:1px solid var(--inkline);background:rgba(255,255,255,.05);margin-bottom:14px}
+.who .nm{font-size:13px;font-weight:700;color:#fff;line-height:1.25}
+.who .sb{font-size:10px;color:#8FA3C8;font-family:var(--fm);margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.ngl{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#7E93BC;padding:12px 11px 5px}
+.ngl:first-child{padding-top:2px}
+.nb{appearance:none;border:0;background:transparent;color:#B9C7E2;font-family:inherit;font-size:13.5px;font-weight:550;text-align:left;
+padding:9px 11px;border-radius:var(--r1);cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;position:relative;transition:background .16s,color .16s}
+.nb:hover{background:rgba(255,255,255,.07);color:#fff}
+.nb:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.nb.on{background:linear-gradient(90deg,var(--a1),color-mix(in srgb,var(--a1) 62%,#000));color:#fff;font-weight:650;box-shadow:0 6px 16px -8px var(--a1)}
+.nb.on::before{content:"";position:absolute;left:-13px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a2)}
+.nb .ct{margin-left:auto;font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:99px;color:#C7D6F0}
+.sfoot{padding-top:12px;border-top:1px solid var(--inkline);display:flex;flex-direction:column;gap:8px}
+.switch{appearance:none;width:100%;font-family:inherit;font-size:12.5px;font-weight:650;cursor:pointer;padding:9px 11px;border-radius:var(--r1);
+border:1px solid var(--inkline);background:rgba(255,255,255,.05);color:#C7D6F0;display:flex;align-items:center;gap:9px;transition:background .16s,color .16s,border-color .16s}
+.switch:hover{background:rgba(255,255,255,.11);color:#fff;border-color:var(--a2)}
+.conn{display:flex;align-items:center;gap:9px;font-size:10.5px;color:#8FA3C8;font-family:var(--fm);padding:0 3px}
+.dot{width:7px;height:7px;border-radius:50%;background:#34D399;flex-shrink:0;animation:pulse 2.4s infinite}
+.dot.off{background:#FBBF24;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:40;min-height:58px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+padding:10px 24px;border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--surf) 92%,transparent);backdrop-filter:blur(14px) saturate(1.5)}
+.tcl,.tcr{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--surf);font-size:12.5px;box-shadow:var(--s1)}
+.pill .l{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}
+.termsel{font-weight:700;border:0;background:transparent;padding:2px 20px 2px 2px;font-size:12.5px;color:var(--tx);box-shadow:none}
+.termsel:focus{box-shadow:none}
+.wrap{padding:20px 24px 76px;max-width:1560px;width:100%}
+.page{animation:rise .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.ph{margin-bottom:17px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ph h2{margin:0 0 4px;font-size:23px;font-weight:750;letter-spacing:-.028em}
+.ph p{margin:0;color:var(--tx2);font-size:13.5px;max-width:88ch}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:700;background:var(--sub);color:var(--tx2);border:1px solid var(--ln);white-space:nowrap}
+.chip b{font-variant-numeric:tabular-nums}
+.c-a{background:var(--asoft);color:var(--a1)}.c-i{background:var(--cys);color:var(--cy)}
+.c-o{background:var(--ems);color:var(--em)}.c-w{background:var(--ams);color:var(--am)}
+.c-d{background:var(--ros);color:var(--ro)}.c-v{background:var(--vis);color:var(--vi)}
+html[data-theme=dark] .c-i{color:#67E8F9}html[data-theme=dark] .c-o{color:#6EE7B7}
+html[data-theme=dark] .c-w{color:#FCD34D}html[data-theme=dark] .c-d{color:#FDA4AF}
+html[data-theme=dark] .c-v{color:#C4B5FD}html[data-theme=dark] .c-a{color:#C7D2FE}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(198px,1fr));gap:13px;margin-bottom:20px}
+.kpi{position:relative;overflow:hidden;padding:15px 17px;border-radius:var(--r2);border:1px solid var(--ln);background:var(--surf);box-shadow:var(--s1);transition:transform .18s,box-shadow .18s}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--k1,var(--a1)),var(--k2,var(--a2)))}
+.kpi:nth-child(2){--k1:var(--cy);--k2:#22D3EE}.kpi:nth-child(3){--k1:var(--vi);--k2:var(--ind)}
+.kpi:nth-child(4){--k1:var(--em);--k2:#34D399}.kpi:nth-child(5){--k1:var(--am);--k2:#FBBF24}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.kl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}
+.kv{font-size:27px;font-weight:800;margin:5px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.kv.sm{font-size:14px;font-weight:650;line-height:1.45}
+.km{font-size:11.5px;color:var(--tx2)}
+.kbar{height:4px;border-radius:99px;background:var(--sub);margin-top:9px;overflow:hidden}
+.kbar i{display:block;height:100%;background:linear-gradient(90deg,var(--k1,var(--a1)),var(--k2,var(--a2)));transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.card{border:1px solid var(--ln);border-radius:var(--r2);background:var(--surf);box-shadow:var(--s1);margin-bottom:18px;overflow:hidden}
+.ch{padding:12px 16px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+background:linear-gradient(180deg,var(--surf2),var(--surf))}
+.ch h3{margin:0;font-size:15px;font-weight:700}
+.cs{margin:0;padding:9px 16px;font-size:12.5px;color:var(--tx2);background:var(--surf2);border-bottom:1px solid var(--ln)}
+.tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px;background:var(--surf2);border-bottom:1px solid var(--ln)}
+.fg,.bg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fg label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.tw{width:100%;overflow:auto;max-height:460px}
+.tw.tall{max-height:620px}
+.tw.free{max-height:none;overflow:visible}
+.tw.free thead th{position:static}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;z-index:2;background:var(--sub);color:var(--tx2);font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+text-align:left;padding:9px 13px;border-bottom:1px solid var(--ln2);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--a1)}
+thead th.nos{cursor:default}thead th.nos:hover{color:var(--tx2)}
+thead th .ar{opacity:.28;font-size:8px;margin-left:4px}
+thead th.s{color:var(--a1)}thead th.s .ar{opacity:1}
+tbody td{padding:var(--pad) 13px;border-bottom:1px solid var(--ln);vertical-align:middle}
+tbody tr:nth-child(even){background:var(--surf2)}
+tbody tr.cl:hover{background:var(--asoft);cursor:pointer}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.dirty{background:var(--ams)!important;box-shadow:inset 3px 0 0 var(--am)}
+tbody tr.bad{background:var(--ros)!important;box-shadow:inset 3px 0 0 var(--ro)}
+tr.empty td{padding:26px 14px;text-align:center;color:var(--mut);font-style:italic}
+td code{background:var(--sub);color:var(--tx2)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:650;white-space:nowrap;border:1px solid var(--ln)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+.b-i{background:var(--inds);color:var(--ind)}.b-s{background:var(--ems);color:var(--em)}
+.b-w{background:var(--ams);color:var(--am)}.b-e{background:var(--ros);color:var(--ro)}
+.b-n{background:var(--sub);color:var(--tx2)}.b-v{background:var(--vis);color:var(--vi)}
+html[data-theme=dark] .b-i{color:#A5B4FC}html[data-theme=dark] .b-s{color:#6EE7B7}
+html[data-theme=dark] .b-w{color:#FCD34D}html[data-theme=dark] .b-e{color:#FDA4AF}html[data-theme=dark] .b-v{color:#C4B5FD}
+.prov{font-size:10px;font-family:var(--fm);color:var(--am);margin-left:6px;text-transform:uppercase}
+.brow{display:flex;flex-wrap:wrap;gap:8px;padding:13px 16px}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--tx);background:var(--surf);border:1px solid var(--ln2);border-radius:var(--r1);padding:7px 10px;outline:none;min-width:0;transition:border-color .15s,box-shadow .15s}
+select{cursor:pointer;padding-right:26px;appearance:none;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A96' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 7px center;background-size:13px}
+input:focus,select:focus,textarea:focus{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)}
+input:hover,select:hover{border-color:var(--a2)}
+input[type=number]{font-variant-numeric:tabular-nums}
+input.over{border-color:var(--ro);box-shadow:0 0 0 3px color-mix(in srgb,var(--ro) 16%,transparent)}
+.btn{appearance:none;font-family:inherit;font-size:12.5px;font-weight:650;padding:7px 14px;border-radius:var(--r1);border:1px solid transparent;cursor:pointer;
+display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:transform .1s,box-shadow .16s,background .16s,border-color .16s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.b-p{background:linear-gradient(135deg,var(--a1),color-mix(in srgb,var(--a1) 66%,#000));color:#fff;box-shadow:0 6px 16px -8px var(--a1)}
+.b-p:hover:not(:disabled){background:linear-gradient(135deg,var(--a2),var(--a1))}
+.b-s{background:var(--surf);color:var(--tx);border-color:var(--ln2);box-shadow:var(--s1)}
+.b-s:hover:not(:disabled){background:var(--sub);border-color:var(--a2)}
+.b-g{background:transparent;color:var(--tx2);border-color:var(--ln);font-size:11.5px;padding:5px 10px}
+.b-g:hover:not(:disabled){background:var(--surf);color:var(--a1);border-color:var(--a2)}
+.deck{position:relative;border:1px solid var(--ln);border-radius:var(--r3);margin-bottom:18px;overflow:hidden;box-shadow:var(--s1);
+background:linear-gradient(180deg,var(--surf2),var(--surf))}
+.deck::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--a1),var(--a2))}
+.dkh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 18px 13px 22px;border-bottom:1px solid var(--ln)}
+.dk{display:block;font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--a1);margin-bottom:2px}
+.dkh h4{margin:0;font-size:14.5px;font-weight:700}
+.deckbody{padding:14px 18px 16px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;align-items:end}
+.ff{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ff label{font-size:10.5px;font-weight:700;color:var(--tx2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ff label s{text-decoration:none;font-family:var(--fm);font-size:9px;font-weight:700;color:var(--am);background:var(--ams);border:1px solid var(--ln);padding:1px 6px;border-radius:99px}
+.ff input,.ff select{width:100%}
+.hint{font-size:11px;color:var(--mut);margin-top:3px;min-height:1em}
+.hint.err{color:var(--ro)}
+.fa{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;border-top:1px dashed var(--ln);padding-top:13px;flex-wrap:wrap}
+.ac{border:1px solid var(--ln);border-radius:var(--r2);background:var(--surf);box-shadow:var(--s1);overflow:hidden;margin-bottom:18px}
+.ac summary{list-style:none;cursor:pointer;user-select:none;padding:12px 16px;display:flex;align-items:center;gap:11px;font-weight:650;font-size:13.5px;
+background:linear-gradient(180deg,var(--surf),var(--surf2))}
+.ac summary::-webkit-details-marker{display:none}
+.ac summary:hover{background:var(--asoft)}
+.ac summary em{margin-left:auto;font-style:normal;font-family:var(--fm);font-size:10px;color:var(--mut);background:var(--sub);border:1px solid var(--ln);padding:2px 8px;border-radius:99px}
+.ac summary::after{content:"";width:13px;height:13px;flex-shrink:0;background:var(--mut);transition:transform .22s;
+-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ac[open] summary::after{transform:rotate(180deg)}
+.ac[open] summary{border-bottom:1px solid var(--ln);background:var(--asoft)}
+.step{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex-shrink:0;color:#fff;font-size:11px;font-weight:800;
+background:linear-gradient(135deg,var(--a1),var(--a2))}
+.fgrid{padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:13px}
+.regbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:11px 16px;background:var(--surf2);border-bottom:1px solid var(--ln)}
+.regbar .grow{flex:1;min-width:180px}
+.prog{height:7px;border-radius:99px;background:var(--sub);overflow:hidden;border:1px solid var(--ln)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--em),#34D3EE);transition:width .45s cubic-bezier(.2,.8,.3,1)}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.segb{appearance:none;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:5px 10px;border-radius:99px;
+border:1px solid var(--ln2);background:var(--surf);color:var(--tx2);transition:all .15s;white-space:nowrap}
+.segb:hover{border-color:var(--a2);color:var(--a1);transform:translateY(-1px)}
+.segb:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.segb[data-on="1"]{color:#fff;border-color:transparent}
+.segb.s-present[data-on="1"]{background:linear-gradient(135deg,var(--em),#10B981)}
+.segb.s-late[data-on="1"]{background:linear-gradient(135deg,var(--am),#F59E0B)}
+.segb.s-excused[data-on="1"]{background:linear-gradient(135deg,var(--cy),#22D3EE)}
+.segb.s-unexcused[data-on="1"]{background:linear-gradient(135deg,var(--ro),#F43F5E)}
+.scorein{width:96px;text-align:right}
+.datein{width:150px}
+.md{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+@media(max-width:1080px){.md{grid-template-columns:1fr}}
+.mdlist{display:flex;flex-direction:column;gap:8px;position:sticky;top:74px;max-height:calc(100vh - 100px);overflow:auto;padding-right:3px}
+.mditem{appearance:none;font-family:inherit;text-align:left;cursor:pointer;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--ln);
+background:var(--surf);box-shadow:var(--s1);transition:border-color .16s,transform .16s,box-shadow .16s;position:relative;overflow:hidden}
+.mditem::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--a1),var(--a2));opacity:0;transition:opacity .16s}
+.mditem:hover{transform:translateX(2px);border-color:var(--a2)}
+.mditem.on{border-color:var(--a1);box-shadow:var(--s2);background:var(--asoft)}
+.mditem.on::before{opacity:1}
+.mditem .t{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.mditem .s{font-size:11px;color:var(--tx2);margin-top:3px;font-family:var(--fm)}
+.mditem .m{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.swatch{width:9px;height:9px;border-radius:3px;display:inline-block;flex-shrink:0}
+.daygrp{margin-bottom:16px}
+.dayhd{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.dayhd .dn{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--a1)}
+.dayhd .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
+.slot{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:12px 14px;border:1px solid var(--ln);border-radius:var(--r2);background:var(--surf);
+box-shadow:var(--s1);margin-bottom:8px;position:relative;overflow:hidden;transition:transform .16s,box-shadow .16s}
+.slot:hover{transform:translateX(3px);box-shadow:var(--s2)}
+.slot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,var(--a1))}
+.slot .tm{font-family:var(--fm);font-size:12.5px;font-weight:700}
+.slot .pn{font-size:10px;color:var(--mut);font-family:var(--fm);margin-top:2px}
+.slot .sj{font-weight:700;font-size:14px;margin-bottom:3px}
+.slot .mt{display:flex;gap:7px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2)}
+@media(max-width:620px){.slot{grid-template-columns:1fr;gap:6px}}
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(8,13,26,.52);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(470px,96vw);z-index:81;display:flex;flex-direction:column;visibility:hidden;
+background:var(--surf);border-left:1px solid var(--ln);box-shadow:var(--s3);transform:translateX(103%);
+transition:transform .26s cubic-bezier(.2,.8,.3,1),visibility 0s linear .26s}
+.drawer.on{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.3,1),visibility 0s}
+.dwh{padding:14px 17px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(180deg,var(--surf2),var(--surf))}
+.dwh h4{margin:0;font-size:16px}
+.dwb{padding:15px 17px 30px;overflow:auto;flex:1}
+.dsec{margin-bottom:16px}
+.dsec>h5{margin:0 0 8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.11em;color:var(--mut)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.dstat{padding:10px 12px;border:1px solid var(--ln);border-radius:var(--r1);background:var(--surf2)}
+.dstat b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.dstat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-top:2px}
+.dl{display:grid;gap:6px}
+.dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 11px;border:1px solid var(--ln);border-radius:var(--r1);background:var(--surf2);font-size:12.5px}
+.dl b{font-size:11px;color:var(--mut);font-weight:700}
+.dl span{text-align:right;word-break:break-word;font-weight:600}
+.dlist{display:grid;gap:6px}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--ln);border-radius:var(--r1);background:var(--surf2);font-size:12.5px}
+.drow .nm{font-weight:650}
+.drow .sb{font-size:10.5px;color:var(--mut);font-family:var(--fm)}
+.toasts{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;gap:9px;max-width:min(420px,92vw)}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:var(--r2);border:1px solid var(--ln);border-left:4px solid var(--em);
+background:var(--surf);box-shadow:var(--s3);font-size:13px;animation:tin .3s cubic-bezier(.2,.8,.3,1)}
+.toast.err{border-left-color:var(--ro)}
+.toast.warn{border-left-color:var(--am)}
+.toast strong{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--em);margin-bottom:2px}
+.toast.err strong{color:var(--ro)}.toast.warn strong{color:var(--am)}
+.toast.out{animation:tout .26s forwards}
+@keyframes tin{from{opacity:0;transform:translateX(26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(26px) scale(.97)}}
+.banner{margin:14px 24px 0;padding:10px 15px;border-radius:var(--r1);font-size:12.5px;border:1px solid var(--ln);border-left:4px solid var(--am);
+background:linear-gradient(90deg,var(--ams),transparent)}
+.note{padding:26px 20px;text-align:center;color:var(--mut);font-size:13px}
+.note b{display:block;color:var(--tx2);font-size:14px;margin-bottom:4px}
+.vpanel{position:fixed;top:66px;right:24px;z-index:60;width:min(330px,92vw);max-height:calc(100vh - 90px);display:flex;flex-direction:column;
+border:1px solid var(--ln);border-radius:var(--r2);background:var(--surf);box-shadow:var(--s3);overflow:hidden;animation:rise .2s}
+.vpanel .vh{padding:11px 14px;border-bottom:1px solid var(--ln);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);
+display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.vlist{flex:1;min-height:0;max-height:280px;overflow:auto;padding:8px}
+.vrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r1);border:1px solid var(--ln);background:var(--surf2);margin-bottom:6px}
+.vrow button.vn{flex:1;appearance:none;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:650;color:var(--tx);text-align:left;cursor:pointer;padding:0}
+.vrow button.vn:hover{color:var(--a1)}
+.vrow .vs{font-size:10px;color:var(--mut);font-family:var(--fm)}
+.vempty{padding:18px;text-align:center;color:var(--mut);font-size:12px}
+.vadd{padding:9px 12px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-shrink:0}
+.vadd input{flex:1}
+.fatal{width:min(640px,100%);text-align:center;color:#B9C7E2}
+.fatal .fi{width:64px;height:64px;border-radius:19px;display:grid;place-items:center;margin:0 auto 18px;color:#fff;
+background:linear-gradient(135deg,var(--ro),#F59E0B);box-shadow:0 16px 36px -14px rgba(225,29,72,.9)}
+.fatal .fi svg{width:30px;height:30px}
+.fatal h1{margin:0 0 8px;font-size:26px;color:#fff}
+.fatal p{margin:0 auto 18px;max-width:56ch;font-size:14px;line-height:1.65}
+.fatal pre{margin:0 0 20px;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--inkline);background:rgba(0,0,0,.3);
+color:#FDA4AF;font-family:var(--fm);font-size:12px;text-align:left;overflow:auto;white-space:pre-wrap;max-height:30vh}
+.fbtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.boot{min-height:100vh;display:grid;place-items:center;position:relative;z-index:1;padding:30px}
+.spinner{width:44px;height:44px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--a1);animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1000px){
+.shell{flex-direction:column}
+.side{width:100%;height:auto;position:static;padding:15px 13px}
+.side::after{display:none}
+.nav{flex-direction:row;flex-wrap:wrap;overflow:visible}
+.ngl{width:100%;padding:9px 11px 3px}
+.nb{width:auto}.nb.on::before{display:none}
+.top,.wrap{padding-left:15px;padding-right:15px}
+.banner{margin-left:15px;margin-right:15px}
+.mdlist{position:static;max-height:none}
+.deckbody,.dkh{padding-left:16px;padding-right:14px}
+.vpanel{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:70vh}
+.vlist{max-height:none}
+.toasts{right:12px;left:12px;bottom:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div id="root"><div class="boot"><div style="text-align:center"><div class="spinner"></div><div class="mono" style="color:#6B7A96;font-size:12px">Loading NexusSIS…</div></div></div></div>
+<noscript><div class="boot"><div style="text-align:center;max-width:44ch"><h2>JavaScript is required</h2><p>NexusSIS reads live MySQL through the Django API.</p></div></div></noscript>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dwt" aria-hidden="true">
+<div class="dwh"><div><span class="dk" id="dwk">Detail</span><h4 id="dwt">—</h4></div><button class="btn b-g" id="dwc" type="button">Close</button></div>
+<div class="dwb" id="dwb"></div>
+</aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<svg style="display:none" aria-hidden="true" focusable="false">
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 8l10-4 10 4-10 4L2 8z"/><path d="M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l4-4 4 4M7 9h6M7 12h4"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-2.6L17 22l-1.5-7.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6.2M20 5v6h-6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 9v5M12 17.2v.1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 013 3V20a2.5 2.5 0 00-2.5-2.5H4z"/><path d="M20 4.5h-6a3 3 0 00-3 3V20a2.5 2.5 0 012.5-2.5H20z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<script>
+(function(){
+"use strict";
+var S={db:{},role:null,pid:null,page:"overview",theme:"light",density:"cozy",term:null,
+sort:{},filt:{},pick:null,gbAssess:null,regSched:null,regCal:null,edits:{},offline:false,views:[],vopen:false};
+var DAYS={1:"Monday",2:"Tuesday",3:"Wednesday",4:"Thursday",5:"Friday"};
+var HUES=["#4F46E5","#0891B2","#7C3AED","#059669","#D97706","#E11D48","#0EA5E9","#DB2777"];
+var TBL={},tmp=0,lastFocus=null,booted=false;
+function $(i){return document.getElementById(i);}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ico(n){return '<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
+function badge(c,t){return '<span class="badge '+c+'">'+esc(t)+"</span>";}
+function chip(c,t){return '<span class="chip '+c+'">'+t+"</span>";}
+function num(v){return v==null||v===""?null:Number(v);}
+function pct(v,d){return v==null?"—":Number(v).toFixed(d==null?2:d)+"%";}
+function hh(t){return String(t||"").slice(0,5);}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function hue(id){var n=Number(id);if(!isFinite(n))n=1;return HUES[((n-1)%HUES.length+HUES.length)%HUES.length];}
+function cl01(v){return Math.max(0,Math.min(1,v||0));}
+function cookie(n){var m=document.cookie.match("(^|;)\\s*"+n+"\\s*=\\s*([^;]+)");return m?decodeURIComponent(m.pop()):"";}
+function R(t){var v=S.db[t];return Array.isArray(v)?v:[];}
+function find(t,k,v){var l=R(t);for(var i=0;i<l.length;i++)if(String(l[i][k])===String(v))return l[i];return null;}
+function person(id){return find("Person","personID",id);}
+function pname(id){var p=person(id);return p?p.firstName+" "+p.lastName:"Person #"+id;}
+function initials(id){var p=person(id);return p?(p.firstName[0]+p.lastName[0]).toUpperCase():"??";}
+function activeTerm(){return S.db.ActiveTerm||null;}
+function curTerm(){var t=S.term?find("Term","termID",S.term):null;return t||activeTerm()||R("Term")[0]||null;}
+function curYear(){var t=curTerm();return t?find("AcademicYear","academicYearID",t.academicYearID):(S.db.ActiveYear||null);}
+var ST={};
+function buildStatus(){ST={};R("AttendanceStatus").forEach(function(s){ST[s.statusName]=s.attendanceStatusID;});}
+function sid(n){return ST[n];}
+function stName(id){var s=find("AttendanceStatus","attendanceStatusID",id);return s?s.statusName:"—";}
+function stClass(id){var n=stName(id);return n==="Present"?"b-s":n==="Late"?"b-w":n==="Unexcused Absence"?"b-e":n==="Excused Absence"?"b-i":"b-n";}
+function placementOn(s,date){return R("StudentHomeroom").filter(function(x){return String(x.studentID)===String(s)&&x.startDate<=date&&(!x.endDate||x.endDate>=date);})[0]||null;}
+function openPlacement(s){return R("StudentHomeroom").filter(function(x){return String(x.studentID)===String(s)&&!x.endDate;})[0]||null;}
+function hrOf(s){var p=openPlacement(s);return p?find("Homeroom","homeroomID",p.homeroomID):null;}
+function rosterOn(h,date){return R("StudentHomeroom").filter(function(x){
+if(String(x.homeroomID)!==String(h))return false;
+if(!(x.startDate<=date&&(!x.endDate||x.endDate>=date)))return false;
+var st=find("Student","studentID",x.studentID);return st&&st.currentStatus==="Active";
+}).sort(function(a,b){return pname(a.studentID).localeCompare(pname(b.studentID));});}
+function offeringsOf(tid){var y=curYear();return R("ClassSubject").filter(function(c){
+if(String(c.teacherID)!==String(tid))return false;
+var h=find("Homeroom","homeroomID",c.homeroomID);return h&&(!y||String(h.academicYearID)===String(y.academicYearID));});}
+function csLabel(c){if(!c)return "—";var h=find("Homeroom","homeroomID",c.homeroomID),s=find("Subject","subjectID",c.subjectID);
+return (h?h.sectionName:"?")+" — "+(s?s.subjectName:"?");}
+function srOf(s,t){return R("StudentRecord").filter(function(x){return String(x.studentID)===String(s)&&String(x.termID)===String(t);})[0]||null;}
+function pairsOf(s){var t=curTerm();if(!t)return [];var sr=srOf(s,t.termID);if(!sr)return [];
+return R("ClassRecord").filter(function(cr){return String(cr.studentRecordID)===String(sr.studentRecordID);}).map(function(cr){return {cr:cr,sr:sr};});}
+function gbOf(id){return find("GradeBook","classRecordID",id);}
+function fgOf(id){return find("FinalGrades","classRecordID",id);}
+function resOf(a,c){return R("Result").filter(function(r){return String(r.assessmentID)===String(a)&&String(r.classRecordID)===String(c);})[0]||null;}
+function attRow(s,sch,date){return R("Attendance").filter(function(a){return String(a.studentID)===String(s)&&String(a.scheduleID)===String(sch)&&a.attendanceDate===date;})[0]||null;}
+function attFor(s){var t=curTerm();if(!t)return [];
+return R("Attendance").filter(function(a){return String(a.studentID)===String(s)&&a.attendanceDate>=t.startDate&&a.attendanceDate<=t.endDate;});}
+function attStats(s){var l=attFor(s),p=0,la=0,e=0,u=0;
+l.forEach(function(a){var n=stName(a.attendanceStatusID);if(n==="Present")p++;else if(n==="Late")la++;else if(n==="Excused Absence")e++;else if(n==="Unexcused Absence")u++;});
+return {logged:l.length,present:p,late:la,excused:e,unexcused:u,attended:p+la,rate:l.length?Math.round((p+la)/l.length*1000)/10:null};}
+function avgOf(s){var v=pairsOf(s).map(function(p){var g=gbOf(p.cr.classRecordID);return g&&g.gradedCount?num(g.currentAverage):null;}).filter(function(x){return x!=null;});
+if(!v.length)return null;return Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*100)/100;}
+function letterClass(l){return {A:"b-s",B:"b-i",C:"b-w",D:"b-w",F:"b-e"}[l]||"b-n";}
+function gradeBadge(id){var g=gbOf(id);if(!g||!g.gradedCount)return badge("b-n","No graded work");
+var o=badge(letterClass(g.letterGrade),pct(g.currentAverage)+" · "+g.letterGrade);
+if(g.gradedCount<g.totalAssessments)o+='<span class="prov">provisional</span>';return o;}
+function standBadge(s){if(!s)return badge("b-n","—");return badge(/Honors/.test(s)?"b-s":/Watch|Probation/.test(s)?"b-w":"b-n",s);}
+function sessionsFor(sch){var t=curTerm();if(!t||!sch)return [];
+return R("AcademicCalendar").filter(function(c){
+if(!c.isSchoolDay)return false;
+if(c.calendarDate<t.startDate||c.calendarDate>t.endDate)return false;
+if(c.termID!=null&&String(c.termID)!==String(sch.termID))return false;
+var d=new Date(c.calendarDate+"T00:00:00");
+if(isNaN(d.getTime()))return false;
+return (d.getDay()===0?7:d.getDay())===sch.dayOfWeek;
+}).sort(function(a,b){return String(a.calendarDate).localeCompare(String(b.calendarDate));});}
+function send(path,method,body){return fetch(path,{method:method,
+headers:{"Content-Type":"application/json","Accept":"application/json","X-CSRFToken":cookie("csrftoken")},
+body:body==null?undefined:JSON.stringify(body)}).then(function(res){
+return res.json().catch(function(){return {};}).then(function(d){
+if(!res.ok)throw new Error(d.detail||"Server returned HTTP "+res.status+".");return d;});});}
+function load(){return fetch("/api/bootstrap/",{headers:{"Accept":"application/json"},cache:"no-store"}).then(function(r){
+if(!r.ok)return r.json().catch(function(){return {};}).then(function(d){throw new Error(d.detail||"Bootstrap failed (HTTP "+r.status+").");});
+return r.json();}).then(function(d){
+if(!d||typeof d!=="object")throw new Error("Bootstrap returned an invalid payload.");
+S.db=d;buildStatus();S.offline=false;
+if(!S.term||!find("Term","termID",S.term)){var a=activeTerm();S.term=a?a.termID:(R("Term")[0]||{}).termID||null;}});}
+function reload(){return load().catch(function(){S.offline=true;});}
+function afterWrite(){if(S.offline){renderApp();}else{refreshReg();}}
+function toast(msg,kind,action){var st=$("toasts");if(!st)return;
+var el=document.createElement("div");el.className="toast"+(kind==="err"?" err":kind==="warn"?" warn":"");
+el.innerHTML="<div><strong>"+(kind==="err"?"Rejected":kind==="warn"?"Notice":"Committed")+"</strong>"+esc(msg)+"</div>";
+if(action){var b=document.createElement("button");b.className="btn b-g";b.type="button";b.textContent=action.label;
+b.onclick=function(){el.remove();action.run();};el.appendChild(b);}
+st.appendChild(el);
+setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove();},280);},kind==="err"?8000:action?9000:3800);
+while(st.children.length>4)st.removeChild(st.firstChild);}
+function viewRows(id){var sp=TBL[id];if(!sp)return [];
+var q=(S.filt[id]||"").toLowerCase(),sk=S.sort[id],out=sp.rows.slice();
+if(q)out=out.filter(function(r){return sp.cols.some(function(c){return String(r[c.k]==null?"":r[c.k]).toLowerCase().indexOf(q)>=0;});});
+if(sk)out.sort(function(a,b){var x=a[sk.k],y=b[sk.k];if(x==null)x="";if(y==null)y="";
+var n=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});return n*sk.d;});
+return out;}
+function tableInner(id){var sp=TBL[id],cols=sp.cols,opt=sp.opt||{},sk=S.sort[id],vw=viewRows(id);
+var head="<tr>"+cols.map(function(c){var on=sk&&sk.k===c.k;
+return '<th data-s="'+id+":"+c.k+'" class="'+(on?"s":"")+'" scope="col">'+esc(c.l)+'<span class="ar">'+(on?(sk.d>0?"▲":"▼"):"◆")+"</span></th>";}).join("")+"</tr>";
+var body=!vw.length?'<tr class="empty"><td colspan="'+cols.length+'">'+esc(opt.empty||"No rows match this filter.")+"</td></tr>"
+:vw.map(function(r,i){var rid=r.__id!=null?r.__id:i;
+var cells=cols.map(function(c){return "<td>"+(c.f?c.f(r):esc(r[c.k]==null?"—":r[c.k]))+"</td>";}).join("");
+return '<tr class="'+(opt.click?"cl":"")+'"'+(opt.click?' data-row="'+opt.click+":"+rid+'" tabindex="0"':"")+">"+cells+"</tr>";}).join("");
+return "<table><thead>"+head+"</thead><tbody>"+body+"</tbody></table>";}
+function countText(id){var v=viewRows(id).length,t=TBL[id].rows.length;return "<b>"+v+"</b>"+(v!==t?" / "+t:"")+" rows";}
+function tableHTML(id,cols,rows,opt){opt=opt||{};TBL[id]={cols:cols,rows:rows,opt:opt};
+return '<section class="card" data-tbl="'+id+'">'+
+(opt.title?'<div class="ch"><h3>'+esc(opt.title)+"</h3>"+(opt.chip||"")+"</div>":"")+
+(opt.sub?'<p class="cs">'+opt.sub+"</p>":"")+
+'<div class="tb"><div class="fg"><label for="f-'+id+'">Filter</label><input id="f-'+id+'" type="search" data-f="'+id+'" value="'+esc(S.filt[id]||"")+'" placeholder="any column…"></div>'+
+'<div class="bg"><span class="chip" data-count="'+id+'">'+countText(id)+"</span></div></div>"+
+'<div class="tw'+(opt.tall?" tall":"")+(opt.free?" free":"")+'" data-body="'+id+'">'+tableInner(id)+"</div></section>";}
+function refreshTable(id){var b=document.querySelector('[data-body="'+id+'"]'),c=document.querySelector('[data-count="'+id+'"]');
+if(b)b.innerHTML=tableInner(id);if(c)c.innerHTML=countText(id);}
+function kpi(l,v,m,p,small){return '<div class="kpi"><div class="kl">'+esc(l)+'</div><div class="kv'+(small?" sm":"")+'">'+esc(v)+"</div>"+
+(m?'<div class="km">'+esc(m)+"</div>":"")+(p!=null?'<div class="kbar"><i style="width:'+Math.round(cl01(p)*100)+'%"></i></div>':"")+"</div>";}
+function note(t,b){return '<div class="card"><div class="note"><b>'+esc(t)+"</b>"+esc(b)+"</div></div>";}
+function stat(v,l){return '<div class="dstat"><b>'+esc(v)+"</b><span>"+esc(l)+"</span></div>";}
+function dl(ps){return '<div class="dl">'+ps.filter(function(p){return p[1]!=null&&p[1]!=="";})
+.map(function(p){return "<div><b>"+esc(p[0])+"</b><span>"+esc(p[1])+"</span></div>";}).join("")+"</div>";}
+function sec(t,i){return '<div class="dsec"><h5>'+esc(t)+"</h5>"+i+"</div>";}
+var DETAIL={
+student:function(id){var st=find("Student","studentID",id),p=person(id);if(!st||!p)return null;
+var hm=hrOf(id),sr=srOf(id,(curTerm()||{}).termID),a=attStats(id),av=avgOf(id);
+var rows=pairsOf(id).map(function(x){var c=find("ClassSubject","classSubjectID",x.cr.classSubjectID)||{},s=find("Subject","subjectID",c.subjectID),g=gbOf(x.cr.classRecordID);
+return '<div class="drow"><div><div class="nm">'+esc(s?s.subjectName:"—")+'</div><div class="sb">'+esc(c.teacherID?pname(c.teacherID):"—")+"</div></div>"+
+(g&&g.gradedCount?badge(letterClass(g.letterGrade),pct(g.currentAverage,1)):badge("b-n","Pending"))+"</div>";}).join("");
+return {title:p.firstName+" "+p.lastName,kicker:"Student · "+st.studentNumber,
+html:sec("At a glance",'<div class="dgrid">'+stat(hm?hm.sectionName:"—","Homeroom")+stat(av==null?"—":av.toFixed(1)+"%","Term average")+
+stat(a.logged?pct(a.rate,1):"—","Attendance")+stat(pairsOf(id).length,"Subjects")+"</div>")+
+sec("Record",dl([["Student number",st.studentNumber],["Status",st.currentStatus],["Enrolled",st.enrollmentDate],
+["Academic standing",sr?sr.academicStanding:"—"],["Advisor remarks",sr?sr.homeroomRemarks:""],["Email",p.email],["Phone",p.phone]]))+
+sec("Subjects this term",rows?'<div class="dlist">'+rows+"</div>":'<p class="cs">No enrolments this term.</p>')};},
+classrecord:function(id){var cr=find("ClassRecord","classRecordID",id);if(!cr)return null;
+var sr=find("StudentRecord","studentRecordID",cr.studentRecordID)||{},c=find("ClassSubject","classSubjectID",cr.classSubjectID)||{};
+var s=find("Subject","subjectID",c.subjectID),g=gbOf(id),f=fgOf(id);
+var ass=R("Assessment").filter(function(a){return String(a.classSubjectID)===String(cr.classSubjectID)&&String(a.termID)===String(sr.termID);})
+.sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate));});
+var list=ass.map(function(a){var r=resOf(a.assessmentID,id),p=r?Number(r.score)/Number(a.maxScore)*100:null;
+return '<div class="drow"><div><div class="nm">'+esc(a.title)+'</div><div class="sb">due '+esc(a.dueDate)+" · weight "+Number(a.weight).toFixed(0)+"%</div></div>"+
+(r?badge(p>=75?"b-s":p>=60?"b-w":"b-e",Number(r.score).toFixed(2)+" / "+Number(a.maxScore).toFixed(0)):badge("b-w","Not graded"))+"</div>";}).join("");
+return {title:(s?s.subjectCode:"Class")+" · "+pname(sr.studentID),kicker:"ClassRecord #"+id,
+html:sec("Grade",'<div class="dgrid">'+stat(g&&g.gradedCount?pct(g.currentAverage):"—","Current average")+stat(g?g.letterGrade:"N/A","Letter")+
+stat(f&&f.finalGrade!=null?pct(f.finalGrade):"—","Projected final")+stat(g?g.gradedCount+" / "+g.totalAssessments:"0 / 0","Graded")+"</div>"+
+'<p class="cs" style="border:0;background:none;padding:8px 0 0">Current average weights marked work only. Projected final counts unmarked work as zero.</p>')+
+sec("Enrolment",dl([["Student",pname(sr.studentID)],["Subject",s?s.subjectName:"—"],
+["Homeroom",(find("Homeroom","homeroomID",c.homeroomID)||{}).sectionName],["Teacher",c.teacherID?pname(c.teacherID):"—"],
+["Term",(find("Term","termID",sr.termID)||{}).termName],["Teacher comment",cr.teacherComment]]))+
+sec("Assessments",list?'<div class="dlist">'+list+"</div>":'<p class="cs">No assessments yet.</p>')};},
+assessment:function(id){var a=find("Assessment","assessmentID",id);if(!a)return null;
+var c=find("ClassSubject","classSubjectID",a.classSubjectID)||{};
+var rs=R("Result").filter(function(r){return String(r.assessmentID)===String(id);}),sc=rs.map(function(r){return Number(r.score);});
+var mean=sc.length?sc.reduce(function(x,y){return x+y;},0)/sc.length:null;
+var elig=R("ClassRecord").filter(function(cr){if(String(cr.classSubjectID)!==String(a.classSubjectID))return false;
+var sr=find("StudentRecord","studentRecordID",cr.studentRecordID);return sr&&String(sr.termID)===String(a.termID);}).length;
+var list=rs.map(function(r){var cr=find("ClassRecord","classRecordID",r.classRecordID)||{},sr=find("StudentRecord","studentRecordID",cr.studentRecordID)||{};
+var p=Number(r.score)/Number(a.maxScore)*100;
+return '<div class="drow"><div><div class="nm">'+esc(pname(sr.studentID))+'</div><div class="sb">'+esc(r.submittedDate)+"</div></div>"+
+badge(p>=75?"b-s":p>=60?"b-w":"b-e",Number(r.score).toFixed(2)+" · "+p.toFixed(1)+"%")+"</div>";}).join("");
+return {title:a.title,kicker:"Assessment #"+id+" · "+a.assessmentType,
+html:sec("Marking",'<div class="dgrid">'+stat(rs.length+" / "+elig,"Submitted")+stat(mean==null?"—":mean.toFixed(2),"Mean score")+
+stat(sc.length?Math.max.apply(null,sc).toFixed(0):"—","Highest")+stat(sc.length?Math.min.apply(null,sc).toFixed(0):"—","Lowest")+"</div>")+
+sec("Definition",dl([["Offering",csLabel(c)],["Term",(find("Term","termID",a.termID)||{}).termName],
+["Maximum score",Number(a.maxScore).toFixed(2)],["Weight",Number(a.weight).toFixed(2)+"%"],["Due",a.dueDate]]))+
+sec("Recorded scores",list?'<div class="dlist">'+list+"</div>":'<p class="cs">Nothing recorded yet.</p>')};},
+attendance:function(id){var a=find("Attendance","attendanceID",id);if(!a)return null;
+var sc=find("Schedule","scheduleID",a.scheduleID)||{},c=find("ClassSubject","classSubjectID",sc.classSubjectID)||{};
+var s=find("Subject","subjectID",c.subjectID),p=find("Period","periodID",sc.periodID),cal=find("AcademicCalendar","calendarID",a.calendarID)||{};
+return {title:pname(a.studentID),kicker:"Attendance #"+id,
+html:sec("Session",'<div class="dgrid">'+stat(a.attendanceDate,"Date")+stat(p?"P"+p.periodNumber:"—","Period")+
+stat(p?hh(p.startTime)+"–"+hh(p.endTime):"—","Time")+"</div>")+
+sec("Detail",dl([["Status",stName(a.attendanceStatusID)],["Subject",s?s.subjectName:"—"],
+["Homeroom",(find("Homeroom","homeroomID",c.homeroomID)||{}).sectionName],["Room",(find("Room","roomID",sc.roomID)||{}).roomNumber],
+["Calendar entry",cal.eventTitle],["Day type",cal.eventType]]))+
+'<div class="dsec">'+badge(stClass(a.attendanceStatusID),stName(a.attendanceStatusID))+"</div>"};},
+placement:function(id){var pl=find("StudentHomeroom","studentHomeroomID",id);if(!pl)return null;
+var h=find("Homeroom","homeroomID",pl.homeroomID)||{},y=find("AcademicYear","academicYearID",h.academicYearID)||{};
+var days=Math.round((new Date(pl.endDate||today())-new Date(pl.startDate))/86400000)+1;
+return {title:pname(pl.studentID),kicker:"Placement #"+id,
+html:sec("Placement",'<div class="dgrid">'+stat(h.sectionName||"—","Section")+stat("Grade "+(h.gradeLevel||"—"),"Level")+
+stat(isFinite(days)?days:"—","Days")+stat(pl.endDate?"Closed":"Active","State")+"</div>")+
+sec("Detail",dl([["Academic year",y.yearLabel],["Advisor",h.homeroomTeacherID?pname(h.homeroomTeacherID):"—"],
+["Start",pl.startDate],["End",pl.endDate||"NULL · open"],["Status",pl.assignmentStatus]]))};},
+offering:function(id){var c=find("ClassSubject","classSubjectID",id);if(!c)return null;
+var s=find("Subject","subjectID",c.subjectID)||{},h=find("Homeroom","homeroomID",c.homeroomID)||{},t=curTerm();
+var crs=R("ClassRecord").filter(function(cr){if(String(cr.classSubjectID)!==String(id))return false;
+var sr=find("StudentRecord","studentRecordID",cr.studentRecordID);return t&&sr&&String(sr.termID)===String(t.termID);});
+var gs=crs.map(function(cr){var g=gbOf(cr.classRecordID);return g&&g.gradedCount?num(g.currentAverage):null;}).filter(function(v){return v!=null;});
+var avg=gs.length?gs.reduce(function(a,b){return a+b;},0)/gs.length:null;
+var sl=R("Schedule").filter(function(x){return String(x.classSubjectID)===String(id)&&t&&String(x.termID)===String(t.termID);})
+.sort(function(a,b){return a.dayOfWeek-b.dayOfWeek||a.periodID-b.periodID;});
+return {title:(s.subjectCode||"Class")+" — "+(s.subjectName||""),kicker:"Offering #"+id,
+html:sec("This term",'<div class="dgrid">'+stat(crs.length,"Enrolled")+stat(avg==null?"—":avg.toFixed(1)+"%","Class average")+
+stat(sl.length,"Weekly slots")+stat(s.creditHours||"—","Credits")+"</div>")+
+sec("Detail",dl([["Homeroom",h.sectionName],["Grade level",s.gradeLevel],["Teacher",pname(c.teacherID)],
+["Advisor",h.homeroomTeacherID?pname(h.homeroomTeacherID):"—"],["Year",(find("AcademicYear","academicYearID",h.academicYearID)||{}).yearLabel]]))+
+sec("Timetable",sl.length?sl.map(slotHTML).join(""):'<p class="cs">No slots this term.</p>')};}
+};
+function openDetail(kind,key){var fn=DETAIL[kind];if(!fn)return;var d=null;
+try{d=fn(key);}catch(err){console.error(err);toast("Could not open that record.","err");return;}
+if(!d){toast("That record is no longer available.","warn");return;}
+lastFocus=document.activeElement;
+$("dwk").textContent=d.kicker;$("dwt").textContent=d.title;$("dwb").innerHTML=d.html;
+$("drawer").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
+var sc=$("scrim");sc.hidden=false;requestAnimationFrame(function(){sc.classList.add("on");});$("dwc").focus();}
+function closeDrawer(){var dr=$("drawer");if(!dr||!dr.classList.contains("on"))return;
+dr.classList.remove("on");dr.setAttribute("aria-hidden","true");
+var sc=$("scrim");sc.classList.remove("on");
+setTimeout(function(){if(!sc.classList.contains("on"))sc.hidden=true;},240);
+if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)){try{lastFocus.focus();}catch(e){}}
+lastFocus=null;}
+function slotHTML(s){var c=find("ClassSubject","classSubjectID",s.classSubjectID)||{};
+var sub=find("Subject","subjectID",c.subjectID),hm=find("Homeroom","homeroomID",c.homeroomID);
+var rm=find("Room","roomID",s.roomID),p=find("Period","periodID",s.periodID);
+return '<div class="slot" style="--sc:'+hue(c.subjectID)+'"><div><div class="tm">'+hh(p&&p.startTime)+"–"+hh(p&&p.endTime)+
+'</div><div class="pn">Period '+(p?p.periodNumber:"?")+'</div></div><div><div class="sj">'+esc(sub?sub.subjectName:"—")+
+'</div><div class="mt">'+chip("c-v",esc(hm?hm.sectionName:"—"))+chip("",esc(rm?rm.roomNumber+" · "+rm.building:"—"))+
+chip("c-a",esc(c.teacherID?pname(c.teacherID):"—"))+"</div></div></div>";}
+function schedulePage(ids,title,lead){var t=curTerm();
+var sl=R("Schedule").filter(function(s){return ids.map(String).indexOf(String(s.classSubjectID))>=0&&t&&String(s.termID)===String(t.termID);});
+var h='<div class="ph"><div><h2>'+esc(title)+"</h2><p>"+esc(lead)+"</p></div>"+chip("c-i","<b>"+sl.length+"</b> weekly slots")+"</div>";
+if(!sl.length)return h+note("Nothing scheduled","No timetable slots exist for the selected term.");
+var order={};R("Period").forEach(function(p){order[p.periodID]=p.startTime;});
+[1,2,3,4,5].forEach(function(d){
+var day=sl.filter(function(s){return s.dayOfWeek===d;}).sort(function(a,b){return String(order[a.periodID]||"").localeCompare(String(order[b.periodID]||""));});
+if(!day.length)return;
+h+='<div class="daygrp"><div class="dayhd"><span class="dn">'+DAYS[d]+'</span><span class="ln"></span>'+chip("","<b>"+day.length+"</b> classes")+"</div>"+day.map(slotHTML).join("")+"</div>";});
+return h;}
+function teacherNav(){var off=offeringsOf(S.pid),ids=off.map(function(c){return String(c.classSubjectID);}),t=curTerm();
+var na=R("Assessment").filter(function(a){return ids.indexOf(String(a.classSubjectID))>=0&&t&&String(a.termID)===String(t.termID);}).length;
+return [{g:"Workspace"},{k:"overview",l:"Overview",i:"grid"},{k:"homerooms",l:"Advisory & Students",i:"home"},
+{k:"classes",l:"My Classes",i:"layers",c:off.length},{k:"schedule",l:"Timetable",i:"clock"},
+{g:"Teaching"},{k:"gradebook",l:"Gradebook",i:"award",c:na},{k:"register",l:"Attendance Register",i:"check"},{k:"insights",l:"Insights",i:"pulse"}];}
+function studentNav(){return [{g:"My Studies"},{k:"overview",l:"Overview",i:"grid"},{k:"homeroom",l:"My Homeroom",i:"home"},
+{k:"subjects",l:"Subjects & Teachers",i:"layers",c:pairsOf(S.pid).length},{k:"schedule",l:"Timetable",i:"clock"},
+{g:"Records"},{k:"grades",l:"Grades",i:"award"},{k:"attendance",l:"Attendance",i:"check",c:attFor(S.pid).length}];}
+function tOverview(){var t=find("Teacher","teacherID",S.pid),p=person(S.pid);
+if(!t||!p)return note("No faculty record","This identity has no Teacher row.");
+var off=offeringsOf(S.pid),ids=off.map(function(c){return String(c.classSubjectID);}),tm=curTerm(),y=curYear();
+var hrs=R("Homeroom").filter(function(h){return String(h.homeroomTeacherID)===String(S.pid)&&y&&String(h.academicYearID)===String(y.academicYearID);});
+var slots=R("Schedule").filter(function(s){return ids.indexOf(String(s.classSubjectID))>=0&&tm&&String(s.termID)===String(tm.termID);});
+var crs=R("ClassRecord").filter(function(c){if(ids.indexOf(String(c.classSubjectID))<0)return false;
+var sr=find("StudentRecord","studentRecordID",c.studentRecordID);return tm&&sr&&String(sr.termID)===String(tm.termID);});
+var graded=crs.reduce(function(n,c){var g=gbOf(c.classRecordID);return n+(g?g.gradedCount:0);},0);
+var expected=crs.reduce(function(n,c){var g=gbOf(c.classRecordID);return n+(g?g.totalAssessments:0);},0);
+var h='<div class="ph"><div><h2>Faculty Overview</h2><p>Your teaching load, advisory responsibilities and marking progress for the selected term.</p></div>'+chip("c-a","FACULTY")+"</div>";
+h+='<section class="card"><div class="ch"><h3>'+esc(p.firstName+" "+p.lastName)+"</h3>"+chip("c-w","Employee "+esc(t.employeeNumber))+"</div>"+
+'<div class="brow">'+badge("b-i",t.specialization)+badge("b-n","Hired "+t.hireDate)+
+badge("b-v",hrs.length?"Advisor: "+hrs.map(function(x){return x.sectionName;}).join(", "):"No advisory section")+
+badge("b-s",p.email||"—")+badge("b-n",p.phone||"—")+"</div></section>";
+h+='<div class="kpis">'+kpi("Offerings",off.length,slots.length+" weekly timetable slots",off.length/8)+
+kpi("Students Taught",crs.length,"Across "+off.length+" offerings this term",crs.length/40)+
+kpi("Marking Progress",expected?Math.round(graded/expected*100)+"%":"—",graded+" of "+expected+" scores recorded",expected?graded/expected:0)+
+kpi("Advisory Sections",hrs.length,hrs.length?hrs.map(function(x){return x.sectionName+" · "+rosterOn(x.homeroomID,today()).length+" students";}).join(" · "):"None assigned",hrs.length/3)+"</div>";
+var rows=off.map(function(c){var s=find("Subject","subjectID",c.subjectID),hm=find("Homeroom","homeroomID",c.homeroomID);
+var mine=crs.filter(function(x){return String(x.classSubjectID)===String(c.classSubjectID);});
+var gs=mine.map(function(x){var g=gbOf(x.classRecordID);return g&&g.gradedCount?num(g.currentAverage):null;}).filter(function(v){return v!=null;});
+var avg=gs.length?Math.round(gs.reduce(function(a,b){return a+b;},0)/gs.length*100)/100:null;
+return {code:s?s.subjectCode:"—",name:s?s.subjectName:"—",hr:hm?hm.sectionName:"—",cr:s?s.creditHours:0,seats:mine.length,avg:avg,__id:c.classSubjectID};});
+h+=tableHTML("t-ov",[{k:"code",l:"Code",f:function(r){return "<code>"+esc(r.code)+"</code>";}},
+{k:"name",l:"Subject",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},{k:"hr",l:"Homeroom"},{k:"cr",l:"Credits"},{k:"seats",l:"Students"},
+{k:"avg",l:"Class Average",f:function(r){return r.avg==null?badge("b-n","Pending"):badge(r.avg>=75?"b-s":r.avg>=60?"b-w":"b-e",r.avg.toFixed(2)+"%");}}],
+rows,{title:"Teaching Load",chip:chip("c-i","ClassSubject"),click:"offering",
+sub:"Averages come from MySQL <code>v_ClassFinalGrades</code> and the weighted gradebook query — never computed in the browser.",
+empty:"No offerings assigned for this academic year."});
+return h;}
+function tHomerooms(){var y=curYear();
+var all=R("Homeroom").filter(function(h){return String(h.homeroomTeacherID)===String(S.pid);});
+var act=all.filter(function(h){return y&&String(h.academicYearID)===String(y.academicYearID);});
+var hist=all.filter(function(h){return !y||String(h.academicYearID)!==String(y.academicYearID);});
+var h='<div class="ph"><div><h2>Advisory &amp; Student Information</h2><p>Sections you advise, their current roster and the complete temporal placement history.</p></div>'+chip("c-v","ADVISORY")+"</div>";
+function block(list,label,tone){if(!list.length)return "";
+var out='<div class="ph" style="margin:6px 0 12px"><div><h2 style="font-size:16px">'+esc(label)+"</h2></div>"+chip(tone,list.length+" sections")+"</div>";
+list.forEach(function(hm){var yr=find("AcademicYear","academicYearID",hm.academicYearID),roster=rosterOn(hm.homeroomID,today());
+var fill=hm.maxCapacity?roster.length/hm.maxCapacity:0;
+out+='<section class="card"><div class="ch"><h3>'+esc(hm.sectionName)+" · Grade "+hm.gradeLevel+"</h3>"+chip("c-o",esc(yr?yr.yearLabel:"—"))+
+chip(fill>=1?"c-d":fill>=.85?"c-w":"c-o","<b>"+roster.length+"</b> / "+hm.maxCapacity+" seats")+"</div>"+
+'<p class="cs">One advisor per academic year · <code>endDate IS NULL</code> marks the active placement.</p></section>';
+var srows=roster.map(function(pl){var st=find("Student","studentID",pl.studentID),sr=srOf(pl.studentID,(curTerm()||{}).termID),a=attStats(pl.studentID);
+return {name:pname(pl.studentID),num:st?st.studentNumber:"—",since:pl.startDate,standing:sr?sr.academicStanding:"—",
+subjects:pairsOf(pl.studentID).length,avg:avgOf(pl.studentID),att:a.logged?a.rate:null,__id:pl.studentID};});
+out+=tableHTML("hr-"+hm.homeroomID,[{k:"name",l:"Student",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},
+{k:"num",l:"Student #",f:function(r){return "<code>"+esc(r.num)+"</code>";}},{k:"since",l:"Placed Since"},
+{k:"standing",l:"Standing",f:function(r){return standBadge(r.standing);}},{k:"subjects",l:"Subjects"},
+{k:"avg",l:"Term Average",f:function(r){return r.avg==null?badge("b-n","Pending"):badge(r.avg>=75?"b-s":r.avg>=60?"b-w":"b-e",r.avg.toFixed(2)+"%");}},
+{k:"att",l:"Attendance",f:function(r){return r.att==null?badge("b-n","No sessions"):badge(r.att>=90?"b-s":r.att>=80?"b-w":"b-e",r.att.toFixed(1)+"%");}}],
+srows,{click:"student",empty:"No active students in this section.",sub:"Currently seated students — click a row for the full profile."});
+var hrows=R("StudentHomeroom").filter(function(x){return String(x.homeroomID)===String(hm.homeroomID);}).map(function(pl){
+return {id:pl.studentHomeroomID,name:pname(pl.studentID),start:pl.startDate,end:pl.endDate,status:pl.assignmentStatus,__id:pl.studentHomeroomID};});
+out+=tableHTML("hrh-"+hm.homeroomID,[{k:"id",l:"ID",f:function(r){return "<code>"+r.id+"</code>";}},
+{k:"name",l:"Student",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},{k:"start",l:"Start"},
+{k:"end",l:"End",f:function(r){return r.end?esc(r.end):"<em>NULL · active</em>";}},
+{k:"status",l:"Status",f:function(r){return badge(r.end?"b-n":"b-s",r.status);}}],
+hrows,{title:"Placement History",click:"placement",empty:"No placement history.",sub:"Transfers close the prior row with an end date; the active row stays open."});});
+return out;}
+h+=block(act,"Active Sections","c-o");h+=block(hist,"Historical Sections","c-v");
+if(!all.length)h+=note("No advisory sections","You are not recorded as a homeroom advisor.");
+return h;}
+function tClasses(){var off=offeringsOf(S.pid),tm=curTerm();
+var h='<div class="ph"><div><h2>My Classes</h2><p>Select an offering to inspect its roster, assessments, computed grades and timetable.</p></div>'+chip("c-a","<b>"+off.length+"</b> offerings")+"</div>";
+if(!off.length)return h+note("No offerings","No ClassSubject rows are assigned to you this academic year.");
+if(!S.pick||!off.some(function(c){return String(c.classSubjectID)===String(S.pick);}))S.pick=off[0].classSubjectID;
+var list='<div class="mdlist">'+off.map(function(c){var s=find("Subject","subjectID",c.subjectID),hm=find("Homeroom","homeroomID",c.homeroomID);
+var n=R("ClassRecord").filter(function(x){if(String(x.classSubjectID)!==String(c.classSubjectID))return false;
+var sr=find("StudentRecord","studentRecordID",x.studentRecordID);return tm&&sr&&String(sr.termID)===String(tm.termID);}).length;
+var na=R("Assessment").filter(function(a){return String(a.classSubjectID)===String(c.classSubjectID)&&tm&&String(a.termID)===String(tm.termID);}).length;
+return '<button class="mditem'+(String(S.pick)===String(c.classSubjectID)?" on":"")+'" data-pickclass="'+c.classSubjectID+'">'+
+'<div class="t"><span class="swatch" style="background:'+hue(c.subjectID)+'"></span>'+esc(s?s.subjectCode:"—")+"</div>"+
+'<div class="s">'+esc(s?s.subjectName:"—")+'</div><div class="m">'+chip("","<b>"+n+"</b> students")+chip("","<b>"+na+"</b> assessments")+
+chip("c-v",esc(hm?hm.sectionName:"—"))+"</div></button>";}).join("")+"</div>";
+var c=find("ClassSubject","classSubjectID",S.pick),s=find("Subject","subjectID",c.subjectID),hm=find("Homeroom","homeroomID",c.homeroomID);
+var y=hm?find("AcademicYear","academicYearID",hm.academicYearID):null;
+var det='<div><section class="card"><div class="ch"><h3>'+esc(s?s.subjectCode+" — "+s.subjectName:"Offering")+"</h3>"+chip("c-a","classSubjectID "+c.classSubjectID)+
+'</div><div class="brow">'+badge("b-v","Homeroom "+(hm?hm.sectionName:"—"))+badge("b-i","Grade "+(s?s.gradeLevel:"—"))+
+badge("b-n",(s?s.creditHours:0)+" credits")+badge("b-w",y?y.yearLabel:"—")+badge("b-s","Advisor "+(hm?pname(hm.homeroomTeacherID):"—"))+"</div></section>";
+var crs=R("ClassRecord").filter(function(x){if(String(x.classSubjectID)!==String(c.classSubjectID))return false;
+var sr=find("StudentRecord","studentRecordID",x.studentRecordID);return tm&&sr&&String(sr.termID)===String(tm.termID);});
+var rrows=crs.map(function(cr){var sr=find("StudentRecord","studentRecordID",cr.studentRecordID),st=sr?find("Student","studentID",sr.studentID):null;
+var g=gbOf(cr.classRecordID),f=fgOf(cr.classRecordID);
+return {name:sr?pname(sr.studentID):"—",num:st?st.studentNumber:"—",standing:sr?sr.academicStanding:"—",
+done:(g?g.gradedCount:0)+" / "+(g?g.totalAssessments:0),avg:g&&g.gradedCount?num(g.currentAverage):null,letter:g?g.letterGrade:"N/A",
+proj:f?num(f.finalGrade):null,comment:cr.teacherComment||"—",__id:cr.classRecordID};});
+det+=tableHTML("cls-roster",[{k:"name",l:"Student",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},
+{k:"num",l:"Student #",f:function(r){return "<code>"+esc(r.num)+"</code>";}},
+{k:"standing",l:"Standing",f:function(r){return standBadge(r.standing);}},{k:"done",l:"Graded"},
+{k:"avg",l:"Current Average",f:function(r){return r.avg==null?badge("b-n","No graded work"):badge(letterClass(r.letter),r.avg.toFixed(2)+"% · "+r.letter);}},
+{k:"proj",l:"Projected Final",f:function(r){return r.proj==null?badge("b-n","—"):badge("b-i",r.proj.toFixed(2)+"%");}},
+{k:"comment",l:"Teacher Comment"}],rrows,{title:"Enrolled Roster",chip:chip("c-i","ClassRecord"),click:"classrecord",
+sub:"Current average weights marked work only; projected final counts unmarked work as zero.",empty:"No students enrolled for the selected term."});
+var ass=R("Assessment").filter(function(a){return String(a.classSubjectID)===String(c.classSubjectID)&&tm&&String(a.termID)===String(tm.termID);});
+var arows=ass.map(function(a){var rs=R("Result").filter(function(r){return String(r.assessmentID)===String(a.assessmentID);});
+var avg=rs.length?rs.reduce(function(x,r){return x+Number(r.score);},0)/rs.length:null;
+return {id:a.assessmentID,title:a.title,type:a.assessmentType,max:Number(a.maxScore),w:Number(a.weight),due:a.dueDate,
+n:rs.length+" / "+crs.length,avg:avg,__id:a.assessmentID};});
+det+=tableHTML("cls-ass",[{k:"id",l:"ID",f:function(r){return "<code>"+r.id+"</code>";}},
+{k:"title",l:"Assessment",f:function(r){return "<strong>"+esc(r.title)+"</strong>";}},
+{k:"type",l:"Type",f:function(r){return badge("b-n",r.type);}},{k:"max",l:"Max",f:function(r){return r.max.toFixed(2);}},
+{k:"w",l:"Weight",f:function(r){return r.w.toFixed(2)+"%";}},{k:"due",l:"Due"},{k:"n",l:"Submitted"},
+{k:"avg",l:"Mean Score",f:function(r){return r.avg==null?badge("b-n","—"):badge("b-i",r.avg.toFixed(2));}}],
+arows,{title:"Assessments",chip:chip("c-w","Assessment"),click:"assessment",empty:"No assessments this term."});
+var sl=R("Schedule").filter(function(x){return String(x.classSubjectID)===String(c.classSubjectID)&&tm&&String(x.termID)===String(tm.termID);})
+.sort(function(a,b){return a.dayOfWeek-b.dayOfWeek||a.periodID-b.periodID;});
+det+='<section class="card"><div class="ch"><h3>Timetable Slots</h3>'+chip("c-i","<b>"+sl.length+"</b> per week")+'</div><div style="padding:14px 16px">'+
+(sl.length?sl.map(slotHTML).join(""):'<p class="cs" style="border:0;background:none;padding:0">No scheduled slots this term.</p>')+"</div></section></div>";
+return h+'<div class="md">'+list+det+"</div>";}
+function tSchedule(){return schedulePage(offeringsOf(S.pid).map(function(c){return c.classSubjectID;}),
+"Teaching Timetable","Your weekly slots for the selected term, Monday to Friday, earliest period first.");}
+function gbAssessments(){var ids=offeringsOf(S.pid).map(function(c){return String(c.classSubjectID);}),t=curTerm();
+return R("Assessment").filter(function(a){return ids.indexOf(String(a.classSubjectID))>=0&&t&&String(a.termID)===String(t.termID);})
+.sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate));});}
+function gbRoster(a){return R("ClassRecord").filter(function(cr){if(String(cr.classSubjectID)!==String(a.classSubjectID))return false;
+var sr=find("StudentRecord","studentRecordID",cr.studentRecordID);return sr&&String(sr.termID)===String(a.termID);})
+.map(function(cr){var sr=find("StudentRecord","studentRecordID",cr.studentRecordID)||{};return {cr:cr,studentID:sr.studentID};})
+.sort(function(x,y){return pname(x.studentID).localeCompare(pname(y.studentID));});}
+function editOf(crID,a){if(S.edits[crID])return S.edits[crID];var r=resOf(a.assessmentID,crID);
+return {score:r?String(r.score):"",date:r?r.submittedDate:today(),had:!!r,orig:r?String(r.score):"",origDate:r?r.submittedDate:null};}
+function dirtyKeys(){return Object.keys(S.edits).filter(function(k){var e=S.edits[k];
+return String(e.score)!==String(e.orig)||(e.had&&e.date!==e.origDate);});}
+function gbBody(){var a=find("Assessment","assessmentID",S.gbAssess);
+if(!a)return note("No assessment selected","Create one below or pick an existing assessment.");
+var roster=gbRoster(a),max=Number(a.maxScore);
+if(!roster.length)return note("No enrolled students","Nobody has a ClassRecord for this offering in this term.");
+var marked=0,dkList=dirtyKeys();
+var rows=roster.map(function(x){var e=editOf(x.cr.classRecordID,a),v=e.score===""?null:Number(e.score);
+if(v!=null)marked++;
+var over=v!=null&&v>max,p=v==null?null:v/max*100,st=find("Student","studentID",x.studentID);
+var dirty=dkList.indexOf(String(x.cr.classRecordID))>=0;
+return '<tr class="'+(dirty?"dirty":over?"bad":"")+'" data-cr="'+x.cr.classRecordID+'">'+
+"<td><strong>"+esc(pname(x.studentID))+'</strong><div class="mono" style="font-size:10.5px;color:var(--mut)">'+esc(st?st.studentNumber:"")+"</div></td>"+
+'<td><input class="scorein'+(over?" over":"")+'" type="number" step="0.01" min="0" data-score="'+x.cr.classRecordID+'" value="'+esc(e.score)+'" placeholder="—" aria-label="Score for '+esc(pname(x.studentID))+'"></td>'+
+'<td class="nowrap">/ '+max.toFixed(2)+"</td>"+
+'<td><input class="datein" type="date" data-date="'+x.cr.classRecordID+'" value="'+esc(e.date)+'" aria-label="Submitted date"></td>'+
+"<td>"+(p==null?badge("b-w","Not graded"):badge(over?"b-e":p>=75?"b-s":p>=60?"b-w":"b-e",p.toFixed(1)+"%"))+"</td>"+
+"<td>"+(v==null?badge("b-n","—"):badge("b-i",(v/max*Number(a.weight)).toFixed(2)+" pts"))+"</td>"+
+'<td class="hint'+(over?" err":"")+'">'+(over?"Above max — the database will reject this.":"")+"</td></tr>";}).join("");
+var dk=dkList.length;
+return '<div class="regbar"><div class="grow"><div class="dk">Marking progress</div><div class="prog"><i style="width:'+Math.round(marked/roster.length*100)+'%"></i></div>'+
+'<div class="hint">'+marked+" of "+roster.length+" students graded · weight "+Number(a.weight).toFixed(2)+"% of the term</div></div>"+
+'<button class="btn b-g" id="gbclear"'+(dk?"":" disabled")+'>Discard changes</button>'+
+'<button class="btn b-p" id="gbsave"'+(dk?"":" disabled")+">"+ico("save")+"Save "+dk+" change"+(dk===1?"":"s")+"</button></div>"+
+'<div class="tw free"><table><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Max</th>'+
+'<th scope="col">Submitted</th><th scope="col">Percent</th><th scope="col">Weighted</th><th scope="col" class="nos"></th></tr></thead><tbody>'+rows+"</tbody></table></div>";}
+function refreshGb(){var el=$("gbbody");if(el)el.innerHTML=gbBody();}
+function tGradebook(){var list=gbAssessments(),tm=curTerm(),off=offeringsOf(S.pid);
+var h='<div class="ph"><div><h2>Gradebook</h2><p>Record and update scores for your own assessments. Every write is validated by MySQL triggers and composite foreign keys.</p></div>'+chip("c-w","FACULTY WRITE ACCESS")+"</div>";
+if(!list.length){h+=note("No assessments this term","Create your first assessment below to begin marking.");}
+else{
+if(!S.gbAssess||!list.some(function(a){return String(a.assessmentID)===String(S.gbAssess);})){S.gbAssess=list[0].assessmentID;S.edits={};}
+var a=find("Assessment","assessmentID",S.gbAssess);
+h+='<div class="deck"><div class="dkh"><div><span class="dk">Marking</span><h4>'+esc(a.title+" · "+csLabel(find("ClassSubject","classSubjectID",a.classSubjectID)))+"</h4></div>"+
+chip("c-i","max "+Number(a.maxScore).toFixed(0)+" · weight "+Number(a.weight).toFixed(0)+"% · due "+esc(a.dueDate))+"</div>"+
+'<div class="deckbody"><div class="ff sp2"><label for="gbassess">Assessment</label><select id="gbassess">'+
+list.map(function(x){return '<option value="'+x.assessmentID+'"'+(String(x.assessmentID)===String(S.gbAssess)?" selected":"")+">"+
+esc(x.title+" — "+csLabel(find("ClassSubject","classSubjectID",x.classSubjectID)))+"</option>";}).join("")+
+'</select><div class="hint">Only assessments belonging to your offerings in '+esc(tm?tm.termName:"the selected term")+' are listed.</div></div></div>'+
+'<div id="gbbody">'+gbBody()+"</div></div>";}
+h+='<details class="ac"><summary><span class="step">+</span>New assessment<em>Assessment</em></summary><form class="fgrid" id="newassess">'+
+'<div class="ff sp2"><label>Offering</label><select name="classSubjectID" required>'+
+(off.length?off.map(function(c){return '<option value="'+c.classSubjectID+'">'+esc(csLabel(c))+"</option>";}).join(""):'<option value="">— no offerings —</option>')+"</select></div>"+
+'<div class="ff sp2"><label>Title</label><input type="text" name="title" maxlength="100" required placeholder="e.g. Quiz: Polynomial Division"></div>'+
+'<div class="ff"><label>Type</label><select name="assessmentType" required>'+
+["Exam","Quiz","Project","Lab","Homework"].map(function(x){return '<option value="'+x+'">'+x+"</option>";}).join("")+"</select></div>"+
+'<div class="ff"><label>Max score</label><input type="number" name="maxScore" step="0.01" min="0.01" value="100" required></div>'+
+'<div class="ff"><label>Weight <s>0–100</s></label><input type="number" name="weight" step="0.01" min="0" max="100" value="20" required></div>'+
+'<div class="ff"><label>Due date</label><input type="date" name="dueDate" required'+
+(tm?' min="'+tm.startDate+'" max="'+tm.endDate+'" value="'+(today()>=tm.startDate&&today()<=tm.endDate?today():tm.startDate)+'"':"")+
+'><div class="hint">'+(tm?"Must fall inside "+esc(tm.termName)+" ("+tm.startDate+" → "+tm.endDate+").":"")+"</div></div>"+
+'<div class="fa"><button type="submit" class="btn b-p">'+ico("plus")+"Create assessment</button></div></form></details>";
+return h;}
+function regSessions(){var ids=offeringsOf(S.pid).map(function(c){return String(c.classSubjectID);}),t=curTerm();
+return R("Schedule").filter(function(s){return ids.indexOf(String(s.classSubjectID))>=0&&t&&String(s.termID)===String(t.termID);})
+.map(function(s){var p=find("Period","periodID",s.periodID),c=find("ClassSubject","classSubjectID",s.classSubjectID),rm=find("Room","roomID",s.roomID);
+return {id:s.scheduleID,label:DAYS[s.dayOfWeek]+" P"+(p?p.periodNumber:"?")+" · "+csLabel(c)+" · "+(rm?rm.roomNumber:"—"),start:p?hh(p.startTime):"",slot:s};})
+.sort(function(a,b){return a.slot.dayOfWeek-b.slot.dayOfWeek||String(a.start).localeCompare(String(b.start));});}
+function curSession(){if(!S.regSched||!S.regCal)return null;
+var sch=find("Schedule","scheduleID",S.regSched),cal=find("AcademicCalendar","calendarID",S.regCal);
+if(!sch||!cal)return null;
+var c=find("ClassSubject","classSubjectID",sch.classSubjectID)||{},h=find("Homeroom","homeroomID",c.homeroomID)||{};
+var sub=find("Subject","subjectID",c.subjectID)||{},p=find("Period","periodID",sch.periodID)||{},rm=find("Room","roomID",sch.roomID)||{};
+return {scheduleID:sch.scheduleID,calendarID:cal.calendarID,calendarDate:cal.calendarDate,event:cal.eventTitle||cal.eventType,
+homeroomID:h.homeroomID,sectionName:h.sectionName,subjectName:sub.subjectName,roomNumber:rm.roomNumber,
+periodNumber:p.periodNumber,startTime:p.startTime,endTime:p.endTime};}
+function regBody(){var se=curSession();
+if(!se)return note("No session selected","Choose a scheduled class and a school day above.");
+var roster=rosterOn(se.homeroomID,se.calendarDate);
+if(!roster.length)return note("Nobody placed","No active students were placed in "+se.sectionName+" on "+se.calendarDate+".");
+var marked=0;
+var rows=roster.map(function(pl){var a=attRow(pl.studentID,se.scheduleID,se.calendarDate);if(a)marked++;
+var st=find("Student","studentID",pl.studentID);
+var seg=[["Present","s-present"],["Late","s-late"],["Excused Absence","s-excused"],["Unexcused Absence","s-unexcused"]].map(function(p){
+var id=sid(p[0]),on=a&&String(a.attendanceStatusID)===String(id);
+return '<button type="button" class="segb '+p[1]+'" data-on="'+(on?1:0)+'" data-mark="'+pl.studentID+"|"+id+'" aria-pressed="'+(on?"true":"false")+'">'+
+esc(p[0].replace(" Absence",""))+"</button>";}).join("");
+return "<tr><td><strong>"+esc(pname(pl.studentID))+'</strong><div class="mono" style="font-size:10.5px;color:var(--mut)">'+esc(st?st.studentNumber:"")+"</div></td>"+
+"<td>"+(a?badge(stClass(a.attendanceStatusID),stName(a.attendanceStatusID)):badge("b-n","Not marked"))+"</td>"+
+'<td><div class="seg">'+seg+"</div></td></tr>";}).join("");
+return '<div class="regbar"><div class="grow"><div class="dk">Register completion</div><div class="prog"><i style="width:'+Math.round(marked/roster.length*100)+'%"></i></div>'+
+'<div class="hint">'+marked+" of "+roster.length+" marked · "+esc(se.sectionName)+" · "+esc(se.calendarDate)+" · "+esc(se.event)+"</div></div>"+
+'<button class="btn b-s" id="regall">'+ico("check")+"Mark remaining present</button></div>"+
+'<div class="tw free"><table><thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col" class="nos">Mark</th></tr></thead><tbody>'+rows+"</tbody></table></div>";}
+function refreshReg(){var el=$("regbody");if(el)el.innerHTML=regBody();}
+function tRegister(){var sess=regSessions();
+var h='<div class="ph"><div><h2>Attendance Register</h2><p>Pick a scheduled class and a school day, then mark the whole roster. Only real school days matching the weekday can be selected.</p></div>'+chip("c-i","DAILY WORKFLOW")+"</div>";
+if(!sess.length)return h+note("No timetable slots","You have no scheduled classes in the selected term.");
+if(!S.regSched||!sess.some(function(x){return String(x.id)===String(S.regSched);})){S.regSched=sess[0].id;S.regCal=null;}
+var sch=find("Schedule","scheduleID",S.regSched),dates=sessionsFor(sch);
+if(!dates.length)return h+'<div class="deck"><div class="dkh"><div><span class="dk">Session</span><h4>Choose a session</h4></div></div>'+
+'<div class="deckbody"><div class="ff sp2"><label for="regsched">Scheduled class</label><select id="regsched">'+
+sess.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)===String(S.regSched)?" selected":"")+">"+esc(x.label)+"</option>";}).join("")+
+"</select></div></div></div>"+note("No school days","The academic calendar has no matching school days for this slot in the selected term.");
+if(!S.regCal||!dates.some(function(x){return String(x.calendarID)===String(S.regCal);})){
+var past=dates.filter(function(x){return x.calendarDate<=today();});
+S.regCal=(past.length?past[past.length-1]:dates[0]).calendarID;}
+var se=curSession();
+h+='<div class="deck"><div class="dkh"><div><span class="dk">Session</span><h4>'+esc(se?se.subjectName+" · "+se.sectionName+" · "+se.roomNumber:"Choose a session")+"</h4></div>"+
+(se?chip("c-o","P"+se.periodNumber+" · "+hh(se.startTime)+"–"+hh(se.endTime)):"")+"</div>"+
+'<div class="deckbody"><div class="ff"><label for="regsched">Scheduled class</label><select id="regsched">'+
+sess.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)===String(S.regSched)?" selected":"")+">"+esc(x.label)+"</option>";}).join("")+"</select></div>"+
+'<div class="ff"><label for="regcal">School day</label><select id="regcal">'+
+dates.map(function(x){return '<option value="'+x.calendarID+'"'+(String(x.calendarID)===String(S.regCal)?" selected":"")+">"+
+esc(x.calendarDate+" — "+(x.eventTitle||x.eventType))+"</option>";}).join("")+
+'</select><div class="hint">'+dates.length+" valid school days for this slot.</div></div></div>"+
+'<div id="regbody">'+regBody()+"</div></div>";
+return h;}
+function missingWork(){var t=curTerm();if(!t)return [];var out=[];
+R("StudentHomeroom").forEach(function(pl){
+if(!(pl.startDate<=t.endDate&&(!pl.endDate||pl.endDate>=t.startDate)))return;
+var h=find("Homeroom","homeroomID",pl.homeroomID);
+if(!h||String(h.academicYearID)!==String(t.academicYearID))return;
+var sr=srOf(pl.studentID,t.termID);
+R("ClassSubject").filter(function(cs){return String(cs.homeroomID)===String(h.homeroomID);}).forEach(function(cs){
+var cr=sr?R("ClassRecord").filter(function(x){return String(x.studentRecordID)===String(sr.studentRecordID)&&String(x.classSubjectID)===String(cs.classSubjectID);})[0]:null;
+var sub=find("Subject","subjectID",cs.subjectID)||{};
+R("Assessment").filter(function(a){return String(a.classSubjectID)===String(cs.classSubjectID)&&String(a.termID)===String(t.termID);}).forEach(function(a){
+if(cr&&resOf(a.assessmentID,cr.classRecordID))return;
+out.push({studentID:pl.studentID,classSubjectID:cs.classSubjectID,assessmentID:a.assessmentID,studentName:pname(pl.studentID),
+homeroom:h.sectionName,subjectCode:sub.subjectCode,title:a.title,dueDate:a.dueDate,
+dueState:a.dueDate<today()?"Overdue":"Upcoming",reason:cr?"Not yet graded":"No class record",__id:a.assessmentID});});});});
+return out.sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate))||a.studentName.localeCompare(b.studentName);});}
+function riskRows(){var t=curTerm();if(!t)return [];
+return R("StudentRecord").filter(function(sr){return String(sr.termID)===String(t.termID);}).map(function(sr){
+var pairs=pairsOf(sr.studentID);
+var gs=pairs.map(function(p){return gbOf(p.cr.classRecordID);}).filter(function(g){return g&&g.gradedCount;});
+var avg=gs.length?Math.round(gs.reduce(function(a,b){return a+Number(b.currentAverage);},0)/gs.length*10)/10:null;
+var miss=pairs.reduce(function(n,p){var g=gbOf(p.cr.classRecordID);return n+(g?g.missingCount:0);},0);
+var a=attStats(sr.studentID),h=hrOf(sr.studentID),st=find("Student","studentID",sr.studentID);
+var risk=(!a.logged||avg==null)?"Insufficient data":(a.rate<80&&avg<75)?"High":(a.rate<90||avg<75||miss>0)?"Medium":"Low";
+return {studentID:sr.studentID,studentName:pname(sr.studentID),studentNumber:st?st.studentNumber:"—",homeroom:h?h.sectionName:"—",
+academicStanding:sr.academicStanding,attendancePct:a.logged?a.rate:null,avgScorePct:avg,missingWork:miss,riskLevel:risk,__id:sr.studentID};})
+.sort(function(a,b){var o={High:0,Medium:1,Low:2,"Insufficient data":3};return o[a.riskLevel]-o[b.riskLevel];});}
+function capacityRows(){var y=curYear();if(!y)return [];
+return R("Homeroom").filter(function(h){return String(h.academicYearID)===String(y.academicYearID);}).map(function(h){
+var n=rosterOn(h.homeroomID,today()).length,cap=Number(h.maxCapacity)||0;
+return {homeroomID:h.homeroomID,gradeLevel:h.gradeLevel,sectionName:h.sectionName,advisor:pname(h.homeroomTeacherID),
+activeStudents:n,maxCapacity:cap,seatsRemaining:cap-n,fillRate:cap?Math.round(n/cap*1000)/10:0,
+capacityStatus:n>cap?"Over capacity":"OK",__id:h.homeroomID};});}
+function tInsights(){var off=offeringsOf(S.pid),ids=off.map(function(c){return String(c.classSubjectID);});
+var mine=R("Homeroom").filter(function(h){return String(h.homeroomTeacherID)===String(S.pid);}).map(function(h){return h.sectionName;});
+var tm=curTerm();
+var miss=missingWork().filter(function(m){return ids.indexOf(String(m.classSubjectID))>=0;});
+var over=miss.filter(function(m){return m.dueState==="Overdue";}).length;
+var adv=riskRows().filter(function(r){return mine.indexOf(r.homeroom)>=0;});
+var high=adv.filter(function(r){return r.riskLevel==="High";}).length;
+var caps=capacityRows().filter(function(c){return mine.indexOf(c.sectionName)>=0;});
+var seats=caps.reduce(function(n,c){return n+c.seatsRemaining;},0);
+var capTotal=caps.reduce(function(n,c){return n+c.maxCapacity;},0);
+var h='<div class="ph"><div><h2>Insights</h2><p>Outstanding work across your offerings and the wellbeing picture for the students you advise in '+esc(tm?tm.termName:"the selected term")+".</p></div>"+chip("c-v","REPORTING")+"</div>";
+h+='<div class="kpis">'+kpi("Outstanding Work",miss.length,over+" overdue across your offerings",miss.length?over/miss.length:0)+
+kpi("Advisees Flagged",high,adv.length+" students reviewed",adv.length?high/adv.length:0)+
+kpi("Seats Remaining",seats,caps.length+" advisory section(s)",capTotal?seats/capTotal:0)+"</div>";
+h+=tableHTML("in-miss",[{k:"studentName",l:"Student",f:function(r){return "<strong>"+esc(r.studentName)+"</strong>";}},
+{k:"homeroom",l:"Homeroom"},{k:"subjectCode",l:"Subject",f:function(r){return "<code>"+esc(r.subjectCode)+"</code>";}},
+{k:"title",l:"Assessment"},{k:"dueDate",l:"Due"},
+{k:"dueState",l:"State",f:function(r){return badge(r.dueState==="Overdue"?"b-e":"b-w",r.dueState);}},
+{k:"reason",l:"Reason",f:function(r){return badge("b-n",r.reason);}}],miss,
+{title:"Outstanding & Ungraded Work",chip:chip("c-w",miss.length+" items"),click:"assessment",tall:true,
+sub:"Expected enrolments derived from temporal homeroom placement, anti-joined against Result.",empty:"Everything set for your offerings has been graded."});
+h+=tableHTML("in-risk",[{k:"studentName",l:"Student",f:function(r){return "<strong>"+esc(r.studentName)+"</strong>";}},
+{k:"studentNumber",l:"Student #",f:function(r){return "<code>"+esc(r.studentNumber)+"</code>";}},{k:"homeroom",l:"Homeroom"},
+{k:"academicStanding",l:"Standing",f:function(r){return standBadge(r.academicStanding);}},
+{k:"attendancePct",l:"Attendance",f:function(r){return r.attendancePct==null?badge("b-n","No sessions"):badge(r.attendancePct>=90?"b-s":r.attendancePct>=80?"b-w":"b-e",pct(r.attendancePct,1));}},
+{k:"avgScorePct",l:"Average",f:function(r){return r.avgScorePct==null?badge("b-n","No marks"):badge(r.avgScorePct>=75?"b-s":r.avgScorePct>=60?"b-w":"b-e",pct(r.avgScorePct,1));}},
+{k:"missingWork",l:"Missing"},
+{k:"riskLevel",l:"Risk",f:function(r){return badge({High:"b-e",Medium:"b-w",Low:"b-s"}[r.riskLevel]||"b-n",r.riskLevel);}}],adv,
+{title:"Advisee Wellbeing",chip:chip("c-d",high+" high risk"),click:"student",
+sub:"Present and Late both count as attended. Students with no attendance or no marks report insufficient data, never low risk.",
+empty:"You do not advise any sections this year."});
+h+=tableHTML("in-cap",[{k:"sectionName",l:"Section",f:function(r){return "<strong>"+esc(r.sectionName)+"</strong>";}},
+{k:"gradeLevel",l:"Grade"},{k:"activeStudents",l:"Active"},{k:"maxCapacity",l:"Capacity"},{k:"seatsRemaining",l:"Seats Left"},
+{k:"fillRate",l:"Fill",f:function(r){return badge(r.fillRate>=100?"b-e":r.fillRate>=85?"b-w":"b-s",pct(r.fillRate,1));}},
+{k:"capacityStatus",l:"Status",f:function(r){return badge(r.capacityStatus==="OK"?"b-s":"b-e",r.capacityStatus);}}],caps,
+{title:"Advisory Capacity",chip:chip("c-i",caps.length+" sections"),empty:"No advisory sections."});
+return h;}
+function sOverview(){var st=find("Student","studentID",S.pid),p=person(S.pid);
+if(!st||!p)return note("No student record","This identity has no Student row.");
+var hm=hrOf(S.pid),tm=curTerm(),rec=srOf(S.pid,tm?tm.termID:null),a=attStats(S.pid),pairs=pairsOf(S.pid),av=avgOf(S.pid);
+var graded=pairs.filter(function(x){var g=gbOf(x.cr.classRecordID);return g&&g.gradedCount;}).length;
+var h='<div class="ph"><div><h2>Student Overview</h2><p>Your enrolment, standing and computed performance for the selected term.</p></div>'+chip("c-a","STUDENT")+"</div>";
+h+='<section class="card"><div class="ch"><h3>'+esc(p.firstName+" "+p.lastName)+"</h3>"+chip("c-i",esc(st.studentNumber))+"</div>"+
+'<div class="brow">'+badge("b-s",st.currentStatus)+badge("b-v",hm?hm.sectionName+" · Grade "+hm.gradeLevel:"Unassigned")+
+standBadge(rec?rec.academicStanding:null)+badge("b-n","Enrolled "+st.enrollmentDate)+badge("b-i",p.email||"—")+"</div></section>";
+h+='<div class="kpis">'+kpi("Subjects",pairs.length,hm?"Section "+hm.sectionName:"No active section",pairs.length/8)+
+kpi("Term Average",av==null?"—":av.toFixed(2)+"%","Weighted mean across "+graded+" graded subjects",av==null?0:av/100)+
+kpi("Attendance",a.logged?pct(a.rate,1):"—",a.attended+" of "+a.logged+" sessions attended",a.logged?a.rate/100:0)+
+kpi("Advisor Remarks",rec&&rec.homeroomRemarks?rec.homeroomRemarks:"No remarks on file.","Homeroom advisor",null,true)+"</div>";
+var rows=pairs.map(function(x){var c=find("ClassSubject","classSubjectID",x.cr.classSubjectID)||{},s=find("Subject","subjectID",c.subjectID),g=gbOf(x.cr.classRecordID);
+return {code:s?s.subjectCode:"—",name:s?s.subjectName:"—",teacher:c.teacherID?pname(c.teacherID):"—",
+done:(g?g.gradedCount:0)+" / "+(g?g.totalAssessments:0),avg:g&&g.gradedCount?num(g.currentAverage):null,letter:g?g.letterGrade:"N/A",__id:x.cr.classRecordID};});
+h+=tableHTML("s-ov",[{k:"code",l:"Code",f:function(r){return "<code>"+esc(r.code)+"</code>";}},
+{k:"name",l:"Subject",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},{k:"teacher",l:"Teacher"},{k:"done",l:"Graded"},
+{k:"avg",l:"Current Grade",f:function(r){return r.avg==null?badge("b-n","No graded work"):badge(letterClass(r.letter),r.avg.toFixed(2)+"% · "+r.letter);}}],
+rows,{title:"Enrolled Courses",chip:chip("c-i","v_ClassFinalGrades"),click:"classrecord",
+sub:"Grades are computed in MySQL from Result ⋈ Assessment ⋈ ClassRecord — never stored as a column.",empty:"No enrolments for the selected term."});
+return h;}
+function sHomeroom(){var hm=hrOf(S.pid),pl=openPlacement(S.pid);
+var hist=R("StudentHomeroom").filter(function(x){return String(x.studentID)===String(S.pid);})
+.sort(function(a,b){return String(b.startDate).localeCompare(String(a.startDate));});
+var h='<div class="ph"><div><h2>My Homeroom</h2><p>Your current section and the complete temporal placement history.</p></div>'+chip("c-v","TEMPORAL")+"</div>";
+if(hm){var y=find("AcademicYear","academicYearID",hm.academicYearID),roster=rosterOn(hm.homeroomID,today());
+var mates=roster.filter(function(x){return String(x.studentID)!==String(S.pid);});
+h+='<section class="card"><div class="ch"><h3>'+esc(hm.sectionName)+" · Grade "+hm.gradeLevel+"</h3>"+chip("c-o","ACTIVE")+chip("c-w",esc(y?y.yearLabel:"—"))+"</div>"+
+'<div class="brow">'+badge("b-v","Advisor "+pname(hm.homeroomTeacherID))+badge("b-i",roster.length+" / "+hm.maxCapacity+" seats")+
+badge("b-n","Placed since "+(pl?pl.startDate:"—"))+"</div></section>";
+h+=tableHTML("s-mates",[{k:"name",l:"Classmate",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},
+{k:"num",l:"Student #",f:function(r){return "<code>"+esc(r.num)+"</code>";}},{k:"since",l:"Placed Since"}],
+mates.map(function(x){var s=find("Student","studentID",x.studentID);return {name:pname(x.studentID),num:s?s.studentNumber:"—",since:x.startDate,__id:x.studentID};}),
+{title:"Section Roster",chip:chip("","<b>"+mates.length+"</b> classmates"),click:"student",empty:"You are the only student in this section."});}
+h+=tableHTML("s-hist",[{k:"id",l:"ID",f:function(r){return "<code>"+r.id+"</code>";}},
+{k:"hr",l:"Section",f:function(r){return "<strong>"+esc(r.hr)+"</strong>";}},{k:"grade",l:"Grade"},{k:"advisor",l:"Advisor"},{k:"start",l:"Start"},
+{k:"end",l:"End",f:function(r){return r.end?esc(r.end):"<em>NULL · active</em>";}},
+{k:"status",l:"Status",f:function(r){return badge(r.end?"b-n":"b-s",r.status);}}],
+hist.map(function(x){var h2=find("Homeroom","homeroomID",x.homeroomID)||{};
+return {id:x.studentHomeroomID,hr:h2.sectionName||"—",grade:h2.gradeLevel||"—",advisor:h2.homeroomTeacherID?pname(h2.homeroomTeacherID):"—",
+start:x.startDate,end:x.endDate,status:x.assignmentStatus,__id:x.studentHomeroomID};}),
+{title:"Placement History",chip:chip("c-v","StudentHomeroom"),click:"placement",
+sub:"Transfers close the prior row with an end date; the active row keeps <code>endDate IS NULL</code>.",empty:"No placement history."});
+return h;}
+function sSubjects(){var pairs=pairsOf(S.pid);
+var h='<div class="ph"><div><h2>Subjects &amp; Teachers</h2><p>Every class you are enrolled in this term, with the assigned teacher, credits and assessment breakdown.</p></div>'+chip("c-a","<b>"+pairs.length+"</b> enrolled")+"</div>";
+if(!pairs.length)return h+note("No enrolments","No ClassRecord rows exist for you in the selected term.");
+pairs.forEach(function(x){var c=find("ClassSubject","classSubjectID",x.cr.classSubjectID)||{},s=find("Subject","subjectID",c.subjectID);
+var hm=find("Homeroom","homeroomID",c.homeroomID),g=gbOf(x.cr.classRecordID),f=fgOf(x.cr.classRecordID);
+var ass=R("Assessment").filter(function(a){return String(a.classSubjectID)===String(c.classSubjectID)&&String(a.termID)===String(x.sr.termID);})
+.sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate));});
+h+='<section class="card"><div class="ch"><h3><span class="swatch" style="background:'+hue(c.subjectID)+';margin-right:8px"></span>'+
+esc(s?s.subjectCode+" — "+s.subjectName:"Class")+"</h3>"+gradeBadge(x.cr.classRecordID)+"</div>"+
+'<div class="brow">'+badge("b-v",hm?hm.sectionName:"—")+badge("b-i","Teacher "+(c.teacherID?pname(c.teacherID):"—"))+
+badge("b-n",(s?s.creditHours:0)+" credits")+badge("b-w",(find("Term","termID",x.sr.termID)||{}).termName||"—")+
+badge("b-s",(g?g.gradedCount:0)+" / "+(g?g.totalAssessments:0)+" graded")+
+(f&&f.finalGrade!=null?badge("b-i","Projected final "+pct(f.finalGrade)):"")+"</div>"+
+(x.cr.teacherComment?'<p class="cs">'+esc(x.cr.teacherComment)+"</p>":"")+"</section>";
+h+=tableHTML("s-sub-"+x.cr.classRecordID,[{k:"title",l:"Assessment",f:function(r){return "<strong>"+esc(r.title)+"</strong>";}},
+{k:"type",l:"Type",f:function(r){return badge("b-n",r.type);}},{k:"due",l:"Due"},
+{k:"max",l:"Max",f:function(r){return r.max.toFixed(2);}},{k:"w",l:"Weight",f:function(r){return r.w.toFixed(2)+"%";}},
+{k:"score",l:"Score",f:function(r){return r.score==null?badge("b-w","Not graded"):"<strong>"+r.score.toFixed(2)+"</strong>";}},
+{k:"p",l:"Percent",f:function(r){return r.p==null?badge("b-n","—"):badge(r.p>=75?"b-s":r.p>=60?"b-w":"b-e",r.p.toFixed(1)+"%");}},
+{k:"pts",l:"Weighted",f:function(r){return r.pts==null?badge("b-n","—"):badge("b-i",r.pts.toFixed(2)+" pts");}}],
+ass.map(function(a){var r=resOf(a.assessmentID,x.cr.classRecordID),v=r?Number(r.score):null,mx=Number(a.maxScore),w=Number(a.weight);
+return {title:a.title,type:a.assessmentType,due:a.dueDate,max:mx,w:w,score:v,p:v==null?null:v/mx*100,pts:v==null?null:v/mx*w,__id:a.assessmentID};}),
+{click:"assessment",empty:"No assessments assigned yet."});});
+return h;}
+function sSchedule(){var hm=hrOf(S.pid);
+var ids=hm?R("ClassSubject").filter(function(c){return String(c.homeroomID)===String(hm.homeroomID);}).map(function(c){return c.classSubjectID;}):[];
+return schedulePage(ids,"My Timetable","Your weekly classes for the selected term, Monday to Friday, earliest period first.");}
+function sGrades(){var pairs=pairsOf(S.pid);
+var gs=pairs.map(function(x){return gbOf(x.cr.classRecordID);}).filter(function(g){return g&&g.gradedCount;});
+var av=avgOf(S.pid),done=gs.reduce(function(n,g){return n+g.gradedCount;},0);
+var total=pairs.reduce(function(n,x){var g=gbOf(x.cr.classRecordID);return n+(g?g.totalAssessments:0);},0);
+var h='<div class="ph"><div><h2>Grades</h2><p>Per-assessment scores and the derived grade for each subject. Read-only — scores are written by your teachers.</p></div>'+chip("c-a","READ ONLY")+"</div>";
+h+='<div class="kpis">'+kpi("Term Average",av==null?"—":av.toFixed(2)+"%","Across "+gs.length+" graded subjects",av==null?0:av/100)+
+kpi("Subjects Graded",gs.length+" / "+pairs.length,"Pending where no scores exist",pairs.length?gs.length/pairs.length:0)+
+kpi("Assessments Complete",done,total+" assigned in total",total?done/total:0)+"</div>";
+h+=tableHTML("s-final",[{k:"code",l:"Code",f:function(r){return "<code>"+esc(r.code)+"</code>";}},
+{k:"name",l:"Subject",f:function(r){return "<strong>"+esc(r.name)+"</strong>";}},{k:"teacher",l:"Teacher"},{k:"done",l:"Graded"},
+{k:"avg",l:"Current Average",f:function(r){return r.avg==null?badge("b-n","No graded work"):badge(letterClass(r.letter),r.avg.toFixed(2)+"% · "+r.letter);}},
+{k:"proj",l:"Projected Final",f:function(r){return r.proj==null?badge("b-n","—"):badge("b-i",r.proj.toFixed(2)+"%");}},
+{k:"status",l:"Status",f:function(r){return badge(r.status==="Complete"?"b-s":r.status==="Provisional"?"b-w":"b-n",r.status);}}],
+pairs.map(function(x){var c=find("ClassSubject","classSubjectID",x.cr.classSubjectID)||{},s=find("Subject","subjectID",c.subjectID);
+var g=gbOf(x.cr.classRecordID),f=fgOf(x.cr.classRecordID);
+return {code:s?s.subjectCode:"—",name:s?s.subjectName:"—",teacher:c.teacherID?pname(c.teacherID):"—",
+done:(g?g.gradedCount:0)+" / "+(g?g.totalAssessments:0),avg:g&&g.gradedCount?num(g.currentAverage):null,letter:g?g.letterGrade:"N/A",
+proj:f?num(f.finalGrade):null,status:g?g.gradeStatus:"No graded work",__id:x.cr.classRecordID};}),
+{title:"Derived Grades",chip:chip("c-i","v_ClassFinalGrades"),click:"classrecord",
+sub:"Current average = Σ(score ÷ max × weight) ÷ Σ(weight of marked work) × 100. Projected final divides by the weight of <em>all</em> assessments.",
+empty:"No enrolments for the selected term."});
+var all=[];
+pairs.forEach(function(x){var c=find("ClassSubject","classSubjectID",x.cr.classSubjectID)||{},s=find("Subject","subjectID",c.subjectID);
+R("Assessment").filter(function(a){return String(a.classSubjectID)===String(x.cr.classSubjectID)&&String(a.termID)===String(x.sr.termID);}).forEach(function(a){
+var r=resOf(a.assessmentID,x.cr.classRecordID),v=r?Number(r.score):null,mx=Number(a.maxScore);
+all.push({code:s?s.subjectCode:"—",title:a.title,type:a.assessmentType,due:a.dueDate,score:v,max:mx,w:Number(a.weight),
+p:v==null?null:v/mx*100,date:r?r.submittedDate:null,__id:a.assessmentID});});});
+h+=tableHTML("s-all",[{k:"code",l:"Subject",f:function(r){return "<code>"+esc(r.code)+"</code>";}},
+{k:"title",l:"Assessment",f:function(r){return "<strong>"+esc(r.title)+"</strong>";}},
+{k:"type",l:"Type",f:function(r){return badge("b-n",r.type);}},{k:"due",l:"Due"},
+{k:"score",l:"Score / Max",f:function(r){return r.score==null?badge("b-w","Not graded"):"<strong>"+r.score.toFixed(2)+"</strong> / "+r.max.toFixed(2);}},
+{k:"p",l:"%",f:function(r){return r.p==null?badge("b-n","—"):badge(r.p>=75?"b-s":r.p>=60?"b-w":"b-e",r.p.toFixed(1)+"%");}},
+{k:"w",l:"Weight",f:function(r){return r.w.toFixed(0)+"%";}},{k:"date",l:"Submitted"}],all,
+{title:"All Assessment Scores",chip:chip("c-w","Result"),click:"assessment",tall:true,empty:"No assessments assigned yet."});
+return h;}
+function sAttendance(){var tm=curTerm(),a=attStats(S.pid);
+var all=R("Attendance").filter(function(x){return String(x.studentID)===String(S.pid);})
+.sort(function(x,y){return String(y.attendanceDate).localeCompare(String(x.attendanceDate));});
+var h='<div class="ph"><div><h2>Attendance</h2><p>Every logged session for '+esc(tm?tm.termName:"the selected term")+", newest first. Present and Late both count as attended.</p></div>"+chip("c-i","<b>"+a.logged+"</b> records")+"</div>";
+h+='<div class="kpis">'+kpi("Attendance Rate",a.logged?pct(a.rate,1):"—",a.attended+" of "+a.logged+" sessions attended",a.logged?a.rate/100:0)+
+kpi("Present",a.present,a.logged?Math.round(a.present/a.logged*100)+"% of sessions":"—",a.logged?a.present/a.logged:0)+
+kpi("Late",a.late,"Tardy arrivals",a.logged?a.late/a.logged:0)+
+kpi("Excused",a.excused,"Approved absences",a.logged?a.excused/a.logged:0)+
+kpi("Unexcused",a.unexcused,"Unapproved misses",a.logged?a.unexcused/a.logged:0)+"</div>";
+h+=tableHTML("s-att",[{k:"id",l:"ID",f:function(r){return "<code>"+r.id+"</code>";}},
+{k:"date",l:"Date",f:function(r){return "<strong>"+esc(r.date)+"</strong>";}},{k:"subject",l:"Subject"},{k:"period",l:"Period"},
+{k:"event",l:"Calendar Event"},{k:"status",l:"Status",f:function(r){return badge(stClass(r.statusID),r.status);}}],
+all.map(function(x){var sc=find("Schedule","scheduleID",x.scheduleID)||{},c=find("ClassSubject","classSubjectID",sc.classSubjectID)||{};
+var s=find("Subject","subjectID",c.subjectID),p=find("Period","periodID",sc.periodID),cal=find("AcademicCalendar","calendarID",x.calendarID)||{};
+return {id:x.attendanceID,date:x.attendanceDate,subject:s?s.subjectName:"—",period:p?"P"+p.periodNumber+" "+hh(p.startTime):"—",
+event:cal.eventTitle||cal.eventType||"—",status:stName(x.attendanceStatusID),statusID:x.attendanceStatusID,__id:x.attendanceID};}),
+{title:"Attendance Log",chip:chip("c-i","Attendance"),click:"attendance",tall:true,
+sub:"All terms shown; the summary above covers the selected term only.",empty:"No attendance recorded yet."});
+return h;}
+function markOne(studentID,statusID,se){var ex=attRow(studentID,se.scheduleID,se.calendarDate);
+var payload={studentid:Number(studentID),scheduleid:Number(se.scheduleID),calendarid:Number(se.calendarID),
+attendancestatusid:Number(statusID),attendancedate:se.calendarDate};
+if(ex){ex.attendanceStatusID=Number(statusID);}
+else{R("Attendance").push({attendanceID:"tmp"+(++tmp),studentID:Number(studentID),scheduleID:Number(se.scheduleID),
+attendanceStatusID:Number(statusID),calendarID:Number(se.calendarID),attendanceDate:se.calendarDate});}
+refreshReg();
+return send("/api/attendance/","POST",payload);}
+function mark(studentID,statusID,seOverride){if(S.offline){toast("Reconnect to the database before writing.","err");return;}
+var se=seOverride||curSession();if(!se)return;
+var prev=attRow(studentID,se.scheduleID,se.calendarDate),prevStatus=prev?prev.attendanceStatusID:null;
+markOne(studentID,statusID,se).then(function(){return reload().then(function(){afterWrite();
+toast(pname(studentID)+" marked "+stName(statusID)+".",null,prevStatus?{label:"Undo",run:function(){mark(studentID,prevStatus,se);}}:null);});})
+.catch(function(err){return reload().then(function(){afterWrite();toast(err.message,"err");});});}
+function markAll(){if(S.offline){toast("Reconnect to the database before writing.","err");return;}
+var se=curSession();if(!se)return;
+var pending=rosterOn(se.homeroomID,se.calendarDate).filter(function(pl){return !attRow(pl.studentID,se.scheduleID,se.calendarDate);});
+if(!pending.length){toast("Every student is already marked.","warn");return;}
+var btn=$("regall");if(btn){btn.disabled=true;btn.textContent="Marking…";}
+var ok=0,fail=0,first="";
+(function step(i){if(i>=pending.length){reload().then(function(){afterWrite();
+toast(ok+" student(s) marked Present"+(fail?", "+fail+" rejected.":""),fail?"err":null);if(first)toast(first,"err");});return;}
+markOne(pending[i].studentID,sid("Present"),se).then(function(){ok++;},function(e){fail++;if(!first)first=e.message;}).then(function(){step(i+1);});})(0);}
+function saveScores(){if(S.offline){toast("Reconnect to the database before writing.","err");return;}
+var a=find("Assessment","assessmentID",S.gbAssess);if(!a)return;
+var keys=dirtyKeys();if(!keys.length)return;
+var undo=[],canUndo=true;
+var jobs=keys.map(function(k){var e=S.edits[k];
+if(e.had)undo.push({cr:k,score:e.orig,date:e.origDate});else canUndo=false;
+return {cr:k,score:e.score===""?null:Number(e.score),date:e.date||today()};}).filter(function(j){return j.score!=null;});
+if(!jobs.length){toast("Enter a score before saving — scores cannot be cleared here.","warn");return;}
+var btn=$("gbsave");if(btn){btn.disabled=true;btn.textContent="Saving…";}
+var ok=0,fail=0,first="";
+(function step(i){if(i>=jobs.length){reload().then(function(){S.edits={};renderApp();
+toast(ok+" score(s) saved"+(fail?", "+fail+" rejected.":""),fail?"err":null,
+canUndo&&ok&&!fail?{label:"Undo",run:function(){restoreScores(a.assessmentID,undo);}}:null);
+if(first)toast(first,"err");});return;}
+var j=jobs[i];
+send("/api/results/","POST",{assessmentid:Number(a.assessmentID),classrecordid:Number(j.cr),score:j.score,submitteddate:j.date})
+.then(function(){ok++;},function(e){fail++;if(!first)first=e.message;}).then(function(){step(i+1);});})(0);}
+function restoreScores(aid,list){var ok=0,fail=0;
+(function step(i){if(i>=list.length){reload().then(function(){renderApp();toast(ok+" score(s) restored"+(fail?", "+fail+" failed.":""),fail?"err":null);});return;}
+send("/api/results/","POST",{assessmentid:Number(aid),classrecordid:Number(list[i].cr),score:Number(list[i].score),submitteddate:list[i].date})
+.then(function(){ok++;},function(){fail++;}).then(function(){step(i+1);});})(0);}
+function wireForms(){var f=$("newassess");if(!f)return;
+f.addEventListener("submit",function(e){e.preventDefault();
+if(S.offline){toast("Reconnect to the database before writing.","err");return;}
+var t=curTerm();if(!t){toast("There is no term to attach an assessment to.","err");return;}
+var fd=new FormData(f),btn=f.querySelector('button[type="submit"]'),lab=btn.innerHTML;
+btn.disabled=true;btn.textContent="Creating…";
+send("/api/assessments/","POST",{classsubjectid:Number(fd.get("classSubjectID")),termid:Number(t.termID),
+title:fd.get("title"),assessmenttype:fd.get("assessmentType"),maxscore:Number(fd.get("maxScore")),
+weight:Number(fd.get("weight")),duedate:fd.get("dueDate")})
+.then(function(row){return reload().then(function(){S.gbAssess=row.assessmentID;S.edits={};renderApp();toast('Assessment "'+row.title+'" created.');});})
+.catch(function(err){toast(err.message,"err");btn.disabled=false;btn.innerHTML=lab;});});}
+function termOptions(){var ys=R("AcademicYear").slice().sort(function(a,b){return String(a.startDate).localeCompare(String(b.startDate));});
+return ys.map(function(y){var ts=R("Term").filter(function(t){return String(t.academicYearID)===String(y.academicYearID);})
+.sort(function(a,b){return a.termNumber-b.termNumber;});
+if(!ts.length)return "";
+return '<optgroup label="'+esc(y.yearLabel)+'">'+ts.map(function(t){
+return '<option value="'+t.termID+'"'+(String(t.termID)===String((curTerm()||{}).termID)?" selected":"")+">"+esc(t.termName)+"</option>";}).join("")+"</optgroup>";}).join("");}
+function viewsPanel(){if(!S.vopen)return "";
+var rows=S.views.length?S.views.map(function(v,i){
+return '<div class="vrow"><button class="vn" data-vapply="'+i+'">'+esc(v.name)+'<div class="vs">'+esc(v.role+" · "+v.page)+"</div></button>"+
+'<button class="btn b-g" data-vdel="'+i+'" aria-label="Remove view">'+ico("x")+"</button></div>";}).join("")
+:'<div class="vempty">No saved views yet.</div>';
+return '<div class="vpanel"><div class="vh"><span>Saved views</span><button class="btn b-g" data-vclose>Close</button></div>'+
+'<div class="vlist">'+rows+'</div><div class="vadd"><input type="text" id="vname" placeholder="Name this view…" maxlength="40" aria-label="View name">'+
+'<button class="btn b-p" id="vsave">'+ico("save")+"Save</button></div></div>";}
+function render(){document.documentElement.setAttribute("data-role",S.role||"none");
+if(!S.role)return renderGate();if(!S.pid)return renderIdentity();renderApp();}
+function renderBoot(){$("root").innerHTML='<div class="boot"><div style="text-align:center"><div class="spinner"></div>'+
+'<div class="mono" style="color:var(--mut);font-size:12px">Connecting to MySQL…</div></div></div>';}
+function renderFatal(err,kind){var msg=err&&err.message?err.message:String(err==null?"Unknown error":err);
+var conn=kind!=="app";
+$("root").innerHTML='<div class="gate"><div class="fatal"><div class="fi">'+ico("alert")+"</div>"+
+"<h1>"+(conn?"Cannot reach the database":"The interface hit an error")+"</h1>"+
+"<p>"+(conn?"NexusSIS reads and writes live MySQL only — it ships no mock data. Start the Django server, make sure the MySQL service is running, and load <code>nexussis_sql</code> from the DDL and DML scripts.":"The database answered, but rendering this view failed. The exact message is below — reloading usually clears it.")+"</p>"+
+"<pre>"+esc(msg)+"</pre>"+
+'<div class="fbtns"><button class="btn b-p" data-retry>'+ico("refresh")+"Retry connection</button>"+
+'<button class="btn b-s" data-reload>Reload page</button></div></div></div>';}
+function renderGate(){var ns=R("Student").length,nt=R("Teacher").length,nh=R("Homeroom").length,nc=R("ClassSubject").length;
+$("root").innerHTML='<div class="gate"><div class="gate-inner">'+
+'<div class="gate-brand"><div class="gate-badge">3NF</div><div><h1>NexusSIS</h1><p>19-TABLE RELATIONAL CORE</p></div></div>'+
+'<p class="gate-lead">A school information system on a fully normalised MySQL schema. Choose how to enter — the workspace adapts to <b>your role</b> and shows only the records and actions that belong to you.</p>'+
+'<div class="roles"><button class="role" data-r="student"><div class="role-ico">'+ico("cap")+"</div><h2>Enter as Student</h2>"+
+"<p>Your homeroom, subjects, teachers, weekly timetable, every graded assessment and your attendance record. Read-only.</p>"+
+'<div class="role-meta"><span>'+ns+' students</span><span>'+nh+' homerooms</span><span>read only</span></div>'+
+'<div class="role-go">Continue'+ico("arrow")+"</div></button>"+
+'<button class="role" data-r="teacher"><div class="role-ico">'+ico("board")+"</div><h2>Enter as Teacher</h2>"+
+"<p>Your advisory sections and their roster history, every class you teach, a full gradebook and a class attendance register.</p>"+
+'<div class="role-meta"><span>'+nt+' faculty</span><span>'+nc+' offerings</span><span>grade &amp; attendance</span></div>'+
+'<div class="role-go">Continue'+ico("arrow")+"</div></button></div>"+
+'<div class="gate-foot">LIVE MYSQL · 19 TABLES · TRIGGERS &amp; FOREIGN KEYS ENFORCED</div></div></div>';}
+function renderIdentity(){var isT=S.role==="teacher";
+var list=isT?R("Teacher").map(function(t){return {id:t.teacherID,sub:t.employeeNumber+" · "+t.specialization};})
+:R("Student").map(function(s){var h=hrOf(s.studentID);return {id:s.studentID,sub:s.studentNumber+" · "+(h?h.sectionName:"unassigned")};});
+$("root").innerHTML='<div class="gate"><div class="idw"><div class="idhead"><div><h2>Who are you?</h2>'+
+"<p>Select your identity to open the "+(isT?"faculty":"student")+" workspace. This local demonstration scopes views by role rather than by password.</p></div>"+
+'<button class="btn b-s" data-back="role">'+ico("back")+"Change role</button></div>"+
+'<div class="idsearch">'+ico("search")+'<input type="search" id="idq" placeholder="Search by name or ID number…" autocomplete="off" aria-label="Search identities"></div>'+
+'<div class="idgrid" id="idgrid">'+identityCards(list,"")+"</div></div></div>";
+var q=$("idq");if(q){q.focus();q.addEventListener("input",function(){$("idgrid").innerHTML=identityCards(list,this.value);});}}
+function identityCards(list,q){q=(q||"").toLowerCase();
+var f=list.filter(function(x){return !q||pname(x.id).toLowerCase().indexOf(q)>=0||String(x.sub).toLowerCase().indexOf(q)>=0;});
+if(!f.length)return '<div class="idempty">No matching '+(S.role==="teacher"?"faculty":"student")+" records.</div>";
+return f.map(function(x,i){return '<button class="idcard" data-id="'+x.id+'" style="animation-delay:'+Math.min(i*22,300)+'ms">'+
+'<div class="av">'+esc(initials(x.id))+'</div><div><div class="nm">'+esc(pname(x.id))+'</div><div class="sb">'+esc(x.sub)+"</div></div></button>";}).join("");}
+function renderApp(){var nav=S.role==="teacher"?teacherNav():studentNav();
+var valid=nav.filter(function(n){return n.k;});
+if(!valid.some(function(n){return n.k===S.page;}))S.page=valid[0].k;
+var isT=S.role==="teacher";
+var sub=isT?(find("Teacher","teacherID",S.pid)||{}).employeeNumber:(find("Student","studentID",S.pid)||{}).studentNumber;
+var y=curYear(),t=curTerm();
+var side='<aside class="side"><div class="sbrand"><div class="sbadge">3NF</div><div><h1>NexusSIS</h1><span>'+(isT?"FACULTY":"STUDENT")+" WORKSPACE</span></div></div>"+
+'<div class="who"><div class="av">'+esc(initials(S.pid))+'</div><div><div class="nm">'+esc(pname(S.pid))+'</div><div class="sb">'+esc(sub||"")+"</div></div></div>"+
+'<nav class="nav">'+nav.map(function(n){if(n.g)return '<div class="ngl">'+esc(n.g)+"</div>";
+return '<button class="nb'+(S.page===n.k?" on":"")+'" data-page="'+n.k+'">'+ico(n.i)+esc(n.l)+(n.c!=null?'<span class="ct">'+n.c+"</span>":"")+"</button>";}).join("")+"</nav>"+
+'<div class="sfoot"><button class="switch" data-back="id">'+ico("swap")+"Switch identity</button>"+
+'<button class="switch" data-back="role">'+ico("back")+"Change role</button>"+
+'<div class="conn"><span class="dot'+(S.offline?" off":"")+'"></span>'+(S.offline?"CONNECTION LOST":"LIVE MYSQL · 19 TABLES")+"</div></div></aside>";
+var top='<header class="top"><div class="tcl">'+
+'<div class="pill"><span class="l">Year</span><strong>'+esc(y?y.yearLabel:"—")+"</strong></div>"+
+'<div class="pill"><span class="l">Term</span><select class="termsel" id="termsel" aria-label="Select term">'+termOptions()+"</select></div></div>"+
+'<div class="tcr"><button class="btn b-s" id="viewsbtn" aria-expanded="'+(S.vopen?"true":"false")+'">'+ico("book")+"Views</button>"+
+'<button class="btn b-s" id="density">'+(S.density==="compact"?"Cozy":"Compact")+"</button>"+
+'<button class="btn b-s" id="theme">'+ico("moon")+(S.theme==="dark"?"Light":"Dark")+"</button>"+
+'<button class="btn b-p" id="refresh">'+ico("refresh")+"Refresh</button></div></header>";
+var map=isT?{overview:tOverview,homerooms:tHomerooms,classes:tClasses,schedule:tSchedule,gradebook:tGradebook,register:tRegister,insights:tInsights}
+:{overview:sOverview,homeroom:sHomeroom,subjects:sSubjects,schedule:sSchedule,grades:sGrades,attendance:sAttendance};
+var body;try{body=map[S.page]();}catch(e){console.error(e);body=note("This view could not be rendered",e.message);}
+var banner=S.offline?'<div class="banner"><strong>Connection lost.</strong> The figures below are the last successful read from MySQL. Writing is disabled until the connection returns — press Refresh to retry.</div>':"";
+$("root").innerHTML='<div class="shell">'+side+'<div class="main">'+top+banner+
+'<main class="wrap"><div class="page">'+body+"</div></main></div></div>"+viewsPanel();
+wireForms();}
+function save(){try{localStorage.setItem("nexus",JSON.stringify({role:S.role,pid:S.pid,page:S.page,theme:S.theme,density:S.density,
+term:S.term,sort:S.sort,filt:S.filt,pick:S.pick,gbAssess:S.gbAssess,regSched:S.regSched,regCal:S.regCal,views:S.views}));}catch(e){}}
+function restore(){try{var s=JSON.parse(localStorage.getItem("nexus")||"{}");
+S.theme=s.theme||"light";S.density=s.density||"cozy";S.sort=s.sort||{};S.filt=s.filt||{};
+S.role=s.role||null;S.pid=s.pid||null;S.page=s.page||"overview";S.term=s.term||null;
+S.pick=s.pick||null;S.gbAssess=s.gbAssess||null;S.regSched=s.regSched||null;S.regCal=s.regCal||null;
+S.views=Array.isArray(s.views)?s.views.filter(function(v){return v&&v.name;}):[];
+document.documentElement.setAttribute("data-theme",S.theme);
+document.documentElement.setAttribute("data-density",S.density);}catch(e){}}
+function bootRender(){try{render();booted=true;}catch(err){console.error(err);renderFatal(err,"app");}}
+document.addEventListener("click",function(e){var t=e.target;
+if(!t||!t.closest)return;
+if(t.closest("[data-retry]")){renderBoot();booted=false;
+load().then(function(){bootRender();},function(err){renderFatal(err,"conn");});return;}
+if(t.closest("[data-reload]")){location.reload();return;}
+if(S.vopen&&!t.closest(".vpanel")&&!t.closest("#viewsbtn")){S.vopen=false;renderApp();return;}
+var role=t.closest("[data-r]");
+if(role){S.role=role.getAttribute("data-r");S.pid=null;S.page="overview";S.pick=null;S.edits={};S.vopen=false;save();render();return;}
+var back=t.closest("[data-back]");
+if(back){if(back.getAttribute("data-back")==="role"){S.role=null;S.pid=null;}else{S.pid=null;}
+S.edits={};S.vopen=false;save();render();return;}
+var idc=t.closest("[data-id]");
+if(idc){S.pid=Number(idc.getAttribute("data-id"));S.page="overview";S.pick=null;S.edits={};save();render();return;}
+var pg=t.closest("[data-page]");
+if(pg){S.page=pg.getAttribute("data-page");S.edits={};S.vopen=false;save();renderApp();window.scrollTo({top:0,behavior:"smooth"});return;}
+var pc=t.closest("[data-pickclass]");
+if(pc){S.pick=pc.getAttribute("data-pickclass");save();renderApp();return;}
+if(t.closest("#theme")){S.theme=S.theme==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",S.theme);save();renderApp();return;}
+if(t.closest("#density")){S.density=S.density==="compact"?"cozy":"compact";document.documentElement.setAttribute("data-density",S.density);save();renderApp();return;}
+if(t.closest("#viewsbtn")){S.vopen=!S.vopen;renderApp();if(S.vopen){var vi=$("vname");if(vi)vi.focus();}return;}
+if(t.closest("[data-vclose]")){S.vopen=false;renderApp();return;}
+var va=t.closest("[data-vapply]");
+if(va){var v=S.views[Number(va.getAttribute("data-vapply"))];
+if(v){S.role=v.role||S.role;S.page=v.page;S.term=v.term;S.filt=JSON.parse(JSON.stringify(v.filt||{}));
+S.sort=JSON.parse(JSON.stringify(v.sort||{}));S.pick=v.pick;S.gbAssess=null;S.regSched=null;S.regCal=null;S.edits={};
+S.vopen=false;save();render();toast('View "'+v.name+'" applied.');}return;}
+var vd=t.closest("[data-vdel]");
+if(vd){S.views.splice(Number(vd.getAttribute("data-vdel")),1);save();renderApp();return;}
+if(t.closest("#vsave")){var inp=$("vname"),nm=(inp&&inp.value||"").trim();
+if(!nm){toast("Give the view a name first.","warn");if(inp)inp.focus();return;}
+if(S.views.length>=12)S.views.shift();
+S.views.push({name:nm,role:S.role,page:S.page,term:S.term,filt:JSON.parse(JSON.stringify(S.filt)),sort:JSON.parse(JSON.stringify(S.sort)),pick:S.pick});
+save();renderApp();toast('View "'+nm+'" saved.');return;}
+if(t.closest("#refresh")){var rb=t.closest("#refresh");rb.disabled=true;
+load().then(function(){renderApp();toast("Refreshed from live MySQL.");},function(err){S.offline=true;renderApp();toast(err.message,"err");});return;}
+if(t.closest("#dwc")||t.closest("#scrim")){closeDrawer();return;}
+var th=t.closest("th[data-s]");
+if(th){var p=th.getAttribute("data-s").split(":"),tid=p[0],k=p[1];
+S.sort[tid]=S.sort[tid]&&S.sort[tid].k===k?{k:k,d:-S.sort[tid].d}:{k:k,d:1};save();refreshTable(tid);return;}
+var mk=t.closest("[data-mark]");
+if(mk){var seg=mk.getAttribute("data-mark").split("|");mark(seg[0],seg[1]);return;}
+if(t.closest("#regall")){markAll();return;}
+if(t.closest("#gbsave")){saveScores();return;}
+if(t.closest("#gbclear")){S.edits={};refreshGb();return;}
+var tr=t.closest("tr.cl[data-row]");
+if(tr){var ps=tr.getAttribute("data-row").split(":");if(ps[0]&&ps[1]&&ps[1]!=="undefined")openDetail(ps[0],ps.slice(1).join(":"));}
+});
+document.addEventListener("keydown",function(e){
+var dr=$("drawer"),open=dr&&dr.classList.contains("on");
+if(e.key==="Tab"&&open){
+var f=dr.querySelectorAll('button,input,select,textarea,[href],[tabindex]:not([tabindex="-1"])');
+if(!f.length)return;
+var first=f[0],last=f[f.length-1];
+if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+return;}
+if(e.key==="Escape"){if(open){closeDrawer();return;}if(S.vopen){S.vopen=false;renderApp();}return;}
+if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr.cl[data-row]")){e.target.click();return;}
+var ae=document.activeElement;
+if(e.key==="/"&&!(ae&&/input|select|textarea/i.test(ae.tagName||""))){
+var q=$("idq")||document.querySelector("[data-f]");if(q){e.preventDefault();q.focus();}}});
+document.addEventListener("input",function(e){
+var f=e.target.closest("[data-f]");
+if(f){S.filt[f.getAttribute("data-f")]=f.value;save();refreshTable(f.getAttribute("data-f"));return;}
+var sc=e.target.closest("[data-score]");
+if(sc){var a=find("Assessment","assessmentID",S.gbAssess);if(!a)return;
+var key=sc.getAttribute("data-score"),cur=editOf(key,a);
+S.edits[key]={score:sc.value,date:cur.date,had:cur.had,orig:cur.orig,origDate:cur.origDate};
+var tr=sc.closest("tr"),v=sc.value===""?null:Number(sc.value),max=Number(a.maxScore),over=v!=null&&v>max;
+sc.classList.toggle("over",!!over);
+var dkList=dirtyKeys(),dirty=dkList.indexOf(String(key))>=0;
+tr.classList.toggle("dirty",dirty);tr.classList.toggle("bad",!!over&&!dirty);
+var cs=tr.children,p=v==null?null:v/max*100;
+cs[4].innerHTML=p==null?badge("b-w","Not graded"):badge(over?"b-e":p>=75?"b-s":p>=60?"b-w":"b-e",p.toFixed(1)+"%");
+cs[5].innerHTML=v==null?badge("b-n","—"):badge("b-i",(v/max*Number(a.weight)).toFixed(2)+" pts");
+cs[6].textContent=over?"Above max — the database will reject this.":"";
+cs[6].className="hint"+(over?" err":"");
+var dk=dkList.length,btn=$("gbsave"),clr=$("gbclear");
+if(btn){btn.disabled=!dk;btn.innerHTML=ico("save")+"Save "+dk+" change"+(dk===1?"":"s");}
+if(clr)clr.disabled=!dk;return;}
+var dt=e.target.closest("[data-date]");
+if(dt){var a2=find("Assessment","assessmentID",S.gbAssess);if(!a2)return;
+var k2=dt.getAttribute("data-date"),c2=editOf(k2,a2);
+S.edits[k2]={score:c2.score,date:dt.value,had:c2.had,orig:c2.orig,origDate:c2.origDate};
+var dkList2=dirtyKeys(),dk2=dkList2.length,b2=$("gbsave"),c3=$("gbclear");
+if(b2){b2.disabled=!dk2;b2.innerHTML=ico("save")+"Save "+dk2+" change"+(dk2===1?"":"s");}
+if(c3)c3.disabled=!dk2;
+dt.closest("tr").classList.toggle("dirty",dkList2.indexOf(String(k2))>=0);}});
+document.addEventListener("change",function(e){
+if(e.target.id==="termsel"){S.term=Number(e.target.value);S.edits={};S.gbAssess=null;S.regSched=null;S.regCal=null;save();renderApp();return;}
+if(e.target.id==="gbassess"){S.gbAssess=e.target.value;S.edits={};save();renderApp();return;}
+if(e.target.id==="regsched"){S.regSched=e.target.value;S.regCal=null;save();renderApp();return;}
+if(e.target.id==="regcal"){S.regCal=e.target.value;save();refreshReg();}});
+window.addEventListener("error",function(e){
+if(!booted){renderFatal(e.error||e.message,"app");return;}
+console.error(e.error||e.message);
+try{toast("Interface error: "+(e.message||"see console"),"err");}catch(x){}});
+window.addEventListener("unhandledrejection",function(e){
+if(!booted){renderFatal(e.reason,"app");return;}
+console.error(e.reason);
+try{toast("Unexpected error: "+((e.reason&&e.reason.message)||"see console"),"err");}catch(x){}});
+restore();renderBoot();
+load().then(function(){
+if(S.pid){var ok=S.role==="teacher"?find("Teacher","teacherID",S.pid):find("Student","studentID",S.pid);if(!ok)S.pid=null;}
+bootRender();},function(err){renderFatal(err,"conn");});
+})();
+</script>
+</body>
+</html>
