@@ -10,22 +10,23 @@ Install these before starting (Windows instructions):
 
 ## Setup
 
-### 1. Clone the repository
+### 1. Clone the repository, or download it
 
 ```powershell
 git clone https://github.com/KurohigeLebronJameson/DBT-NO-SCRAPING-PLSE.git
-cd <directory>
 ```
 
-### 2. Create a virtual environment
+
+### 2. Go to the directory, and create a virtual environment
 ```powershell
+cd <Insert-Directory-Here>
 python -m venv venv
 venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
 ```powershell
-pip install --upgrade pip
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
@@ -59,3 +60,6 @@ PLEASE SAVE IT AS .env
 ```powershell
 python manage.py runserver
 ```
+
+### 7. Open
+Open  http://127.0.0.1:8000/
