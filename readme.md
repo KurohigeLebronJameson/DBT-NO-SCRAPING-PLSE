@@ -13,8 +13,8 @@ Install these before starting (Windows instructions):
 ### 1. Clone the repository
 
 ```powershell
-git clone https://github.com/shiraodente-c/DBT-NO-SCRAPING-PLSE.git
-cd <repo-name>
+git clone https://github.com/KurohigeLebronJameson/DBT-NO-SCRAPING-PLSE.git
+cd <directory>
 ```
 
 ### 2. Create a virtual environment
